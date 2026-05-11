@@ -1,0 +1,3348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circus Studio — Pilates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #d8d8d8;
+    --blush: #F2C4D0;
+    --blush-light: #fdf0f4;
+    --blush-mid: #e8a8bc;
+    --gray-100: #f5f5f3;
+    --gray-200: #e8e8e4;
+    --gray-400: #9a9a94;
+    --gray-600: #5a5a56;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Inter', Helvetica Neue, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--black);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── PAGE TRANSITIONS — IRIS WIPE ── */
+  @keyframes irisIn {
+    from { clip-path: circle(0% at 50% 40%); opacity: 1; }
+    to   { clip-path: circle(160% at 50% 40%); opacity: 1; }
+  }
+  @keyframes pageEnter {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pageEnterLeft {
+    from { opacity: 0; transform: translateX(-32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageEnterRight {
+    from { opacity: 0; transform: translateX(32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .page-iris  { animation: irisIn 0.65s cubic-bezier(0.4,0,0.2,1) forwards; }
+  .page-enter { animation: pageEnter 0.55s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .page-enter-left  { animation: pageEnterLeft  0.55s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .page-enter-right { animation: pageEnterRight 0.55s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+  /* ── AURORA HERO BG ── */
+  @keyframes aurora1 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%      { transform: translate(40px,-30px) scale(1.15); }
+    66%      { transform: translate(-20px,20px) scale(0.9); }
+  }
+  @keyframes aurora2 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    40%     { transform: translate(-50px,30px) scale(1.2); }
+    70%     { transform: translate(30px,-20px) scale(0.85); }
+  }
+  .hero-aurora {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .hero-aurora-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    mix-blend-mode: screen;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  .grain {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+    animation: grainShift 0.12s steps(1) infinite;
+  }
+  @keyframes grainShift {
+    0%  { background-position: 0 0; }
+    10% { background-position: -5% -10%; }
+    20% { background-position: -15% 5%; }
+    30% { background-position: 7% -25%; }
+    40% { background-position: 20% 10%; }
+    50% { background-position: -10% 25%; }
+    60% { background-position: 15% 5%; }
+    70% { background-position: 0% 15%; }
+    80% { background-position: 25% 35%; }
+    90% { background-position: -5% 0%; }
+    100%{ background-position: 0 0; }
+  }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.revealed { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.22s; }
+  .reveal-delay-3 { transition-delay: 0.34s; }
+  .reveal-delay-4 { transition-delay: 0.46s; }
+
+  .reveal-scale {
+    opacity: 0; transform: scale(0.94);
+    transition: opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-scale.revealed { opacity:1; transform:scale(1); }
+
+  .reveal-left {
+    opacity: 0; transform: translateX(-40px) skewX(3deg);
+    transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-left.revealed { opacity:1; transform:translateX(0) skewX(0); }
+
+  .reveal-right {
+    opacity: 0; transform: translateX(40px) skewX(-3deg);
+    transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-right.revealed { opacity:1; transform:translateX(0) skewX(0); }
+
+  /* Clip-path reveal */
+  .reveal-clip {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-clip.revealed { clip-path: inset(0% 0 0 0); }
+
+  /* Char-split */
+  .char-split-char {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .char-split-inner {
+    display: inline-block;
+    transform: translateY(110%) rotate(8deg);
+    transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  .char-split.revealed .char-split-inner { transform: translateY(0) rotate(0deg); }
+
+  /* Word-split title */
+  .word-split-word {
+    display: inline-block; overflow: hidden;
+    vertical-align: bottom; margin-right: 0.22em;
+  }
+  .word-split-inner {
+    display: inline-block;
+    transform: translateY(105%);
+    transition: transform 0.72s cubic-bezier(0.16,1,0.3,1);
+  }
+  .word-split.revealed .word-split-inner { transform: translateY(0); }
+
+  /* Draw line */
+  .draw-line {
+    display: block; transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .draw-line.revealed { transform: scaleX(1); }
+
+  /* Staggered grid */
+  .stagger-grid > * {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.65s cubic-bezier(0.16,1,0.3,1), transform 0.65s cubic-bezier(0.16,1,0.3,1);
+  }
+  .stagger-grid.revealed > *:nth-child(1) { opacity:1; transform:translateY(0); transition-delay:0s; }
+  .stagger-grid.revealed > *:nth-child(2) { opacity:1; transform:translateY(0); transition-delay:0.1s; }
+  .stagger-grid.revealed > *:nth-child(3) { opacity:1; transform:translateY(0); transition-delay:0.2s; }
+  .stagger-grid.revealed > *:nth-child(4) { opacity:1; transform:translateY(0); transition-delay:0.3s; }
+
+  /* 3D card tilt */
+  .tilt-card {
+    transform-style: preserve-3d;
+    transition: transform 0.08s ease-out, box-shadow 0.3s;
+  }
+  .tilt-card:hover { box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+  .tilt-card .tilt-shine {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .tilt-card:hover .tilt-shine { opacity: 1; }
+
+  /* Magnetic button */
+  .magnetic-wrap { display: inline-block; }
+
+  /* Floating hero particles */
+  .hero-particle {
+    position: absolute; border-radius: 50%;
+    background: var(--blush); opacity: 0;
+    animation: floatParticle linear infinite;
+    pointer-events: none;
+  }
+  @keyframes floatParticle {
+    0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.1; }
+    100% { transform: translateY(-140px) translateX(var(--drift,20px)) scale(0.3); opacity: 0; }
+  }
+
+  /* Cursor glow */
+  .cursor-glow {
+    position: fixed; width: 380px; height: 380px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(242,196,208,0.07) 0%, transparent 70%);
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.4s;
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 72px;
+    transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
+  }
+  .nav.scrolled {
+    background: rgba(250,250,248,0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    color: var(--white);
+    transition: color 0.4s;
+  }
+  .nav.scrolled .nav-logo { color: var(--black); }
+  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-link {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(250,250,248,0.85);
+    cursor: pointer;
+    transition: color 0.2s;
+    background: none; border: none;
+    font-family: var(--sans);
+  }
+  .nav.scrolled .nav-link { color: var(--gray-600); }
+  .nav-link:hover, .nav-link.active { color: var(--white) !important; }
+  .nav.scrolled .nav-link:hover, .nav.scrolled .nav-link.active { color: var(--black) !important; }
+  .nav-book {
+    padding: 10px 24px;
+    background: var(--blush);
+    color: var(--black);
+    border: none;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-book:hover { background: var(--blush-mid); transform: translateY(-1px); }
+
+  /* Mobile menu */
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+  .nav-hamburger span {
+    display: block;
+    width: 24px;
+    height: 1.5px;
+    background: var(--white);
+    transition: background 0.4s;
+  }
+  .nav.scrolled .nav-hamburger span { background: var(--black); }
+
+  .mobile-menu {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--black);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu-link {
+    font-family: var(--serif);
+    font-size: 36px;
+    color: var(--white);
+    cursor: pointer;
+    background: none; border: none;
+    letter-spacing: 0.02em;
+  }
+  .mobile-menu-close {
+    position: absolute;
+    top: 24px; right: 24px;
+    background: none; border: none;
+    color: var(--white);
+    font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #e8e6e4;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #ecebe9 0%, #e2dfdd 50%, #f4e6ea 100%);
+  }
+  /* Elegant abstract "Pilates" texture using CSS */
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(248,219,225,0.7) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 20% 30%, rgba(248,219,225,0.4) 0%, transparent 50%);
+  }
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0.06;
+  }
+  .hero-lines::before {
+    content: '';
+    position: absolute;
+    top: 15%; left: 55%;
+    width: 1px;
+    height: 70%;
+    background: var(--blush);
+  }
+  .hero-lines::after {
+    content: '';
+    position: absolute;
+    top: 40%; left: 0;
+    width: 45%;
+    height: 1px;
+    background: var(--blush);
+  }
+  .hero-image-placeholder {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 48%;
+    background: linear-gradient(180deg, #1e1214 0%, #150d10 100%);
+    overflow: hidden;
+  }
+  .hero-image-placeholder::after {
+    content: 'Pilates studio\nlifestyle photo';
+    white-space: pre;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242,196,208,0.25);
+    background:
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 28px,
+        rgba(242,196,208,0.03) 28px,
+        rgba(242,196,208,0.03) 29px
+      );
+    display: grid;
+    place-items: center;
+  }
+  .hero-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(232,230,228,0.6) 0%, rgba(232,230,228,0.2) 60%, transparent 100%);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: left;
+    max-width: 640px;
+    padding: 0 48px;
+    margin-right: auto;
+    margin-left: max(48px, calc(50vw - 640px));
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #b85f78;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--black);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .hero-title em { font-style: italic; color: #d68aa0; }
+  .hero-sub {
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(10,10,10,0.6);
+    max-width: 420px;
+    margin-bottom: 48px;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .btn-primary {
+    padding: 16px 36px;
+    background: var(--blush);
+    color: var(--black);
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { background: var(--blush-mid); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(242,196,208,0.3); }
+  .btn-ghost {
+    padding: 16px 36px;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(250,250,248,0.3);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--white); background: rgba(250,250,248,0.07); transform: translateY(-2px); }
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 2;
+    opacity: 0;
+    animation: fadeIn 1s 1.4s forwards;
+  }
+  .hero-scroll span {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,250,248,0.4);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(180deg, rgba(242,196,208,0.6), transparent);
+    animation: scrollDrop 2s 1.4s infinite;
+  }
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* SECTIONS */
+  .section { padding: 120px 48px; }
+  .section-sm { padding: 80px 48px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .container-narrow { max-width: 800px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #c2607a;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 4vw, 54px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--black);
+  }
+  .section-title em { font-style: italic; }
+  .section-body {
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--gray-600);
+    max-width: 520px;
+  }
+
+  /* ABOUT PREVIEW */
+  .about-preview { background: var(--white); }
+  .about-preview-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .about-image {
+    aspect-ratio: 4/5;
+    background: var(--gray-100);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-image::after {
+    content: 'Studio atmosphere\nphoto';
+    white-space: pre;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 24px,
+      rgba(0,0,0,0.02) 24px,
+      rgba(0,0,0,0.02) 25px
+    );
+    text-align: center;
+  }
+  .about-image-accent {
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 40%;
+    height: 40%;
+    border: 2px solid var(--blush);
+    pointer-events: none;
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 48px;
+    padding-top: 48px;
+    border-top: 1px solid var(--gray-200);
+  }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--black);
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--gray-400);
+    letter-spacing: 0.08em;
+    margin-top: 6px;
+  }
+
+  /* CLASS CARDS */
+  .classes-section { background: var(--black); padding: 120px 48px; }
+  .classes-header { text-align: center; margin-bottom: 72px; }
+  .classes-header .section-title { color: var(--white); }
+  .classes-header .section-body { color: rgba(250,250,248,0.5); margin: 0 auto; text-align: center; }
+  .classes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+    gap: 1px;
+    background: rgba(250,250,248,0.08);
+  }
+  .class-card {
+    background: var(--black);
+    padding: 48px 36px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .class-card .class-learn { margin-top: auto; }
+  .class-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--blush);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .class-card:hover { background: #141414; transform: translateY(-4px); }
+  .class-card:hover::before { transform: scaleX(1); }
+  .class-card:hover .class-learn { color: var(--blush); gap: 12px; }
+  .class-num {
+    font-family: var(--serif);
+    font-size: 11px;
+    color: rgba(242,196,208,0.4);
+    letter-spacing: 0.12em;
+    margin-bottom: 32px;
+  }
+  .class-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 24px;
+    opacity: 0.6;
+  }
+  .class-name {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .class-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(250,250,248,0.45);
+    margin-bottom: 36px;
+  }
+  .class-learn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(250,250,248,0.3);
+    transition: color 0.3s, gap 0.3s;
+    background: none; border: none;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+
+  /* BENEFITS */
+  .benefits-section { background: var(--blush-light); }
+  .benefits-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .benefits-image {
+    aspect-ratio: 3/4;
+    background: var(--gray-200);
+    position: relative;
+    overflow: hidden;
+  }
+  .benefits-image::after {
+    content: 'Pilates practice\nlifestyle shot';
+    white-space: pre;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 24px,
+      rgba(0,0,0,0.02) 24px,
+      rgba(0,0,0,0.02) 25px
+    );
+    text-align: center;
+  }
+  .benefit-list { list-style: none; display: flex; flex-direction: column; gap: 28px; margin-top: 40px; }
+  .benefit-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+  }
+  .benefit-item:last-child { border-bottom: none; }
+  .benefit-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blush-mid);
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+  .benefit-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .benefit-body { font-size: 14px; color: var(--gray-600); line-height: 1.6; }
+
+  /* CTA */
+  .cta-section {
+    background: var(--black);
+    text-align: center;
+    padding: 140px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(242,196,208,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .cta-section .section-title { color: var(--white); margin-bottom: 24px; }
+  .cta-section .section-body { color: rgba(250,250,248,0.5); margin: 0 auto 48px; text-align: center; }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background: var(--white); }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 64px;
+  }
+  .testimonial-card {
+    padding: 40px;
+    background: var(--gray-100);
+    position: relative;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .testimonial-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.08); }
+  .testimonial-quote {
+    font-family: var(--serif);
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--black);
+    font-style: italic;
+    margin-bottom: 28px;
+  }
+  .testimonial-mark {
+    font-family: var(--serif);
+    font-size: 64px;
+    line-height: 0.6;
+    color: var(--blush);
+    position: absolute;
+    top: 32px; right: 32px;
+    opacity: 0.5;
+  }
+  .testimonial-name { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+  .testimonial-role { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--black);
+    padding: 80px 48px 40px;
+    color: rgba(250,250,248,0.5);
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid rgba(250,250,248,0.08);
+  }
+  .footer-brand { font-family: var(--serif); font-size: 22px; color: var(--white); margin-bottom: 16px; }
+  .footer-tagline { font-size: 13px; line-height: 1.7; }
+  .footer-col-title { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--white); margin-bottom: 20px; }
+  .footer-link {
+    display: block;
+    font-size: 13px;
+    color: rgba(250,250,248,0.45);
+    margin-bottom: 10px;
+    cursor: pointer;
+    background: none; border: none;
+    font-family: var(--sans);
+    text-align: left;
+    transition: color 0.2s;
+  }
+  .footer-link:hover { color: var(--white); }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+    font-size: 12px;
+  }
+  .footer-social { display: flex; gap: 20px; }
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(250,250,248,0.12);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    font-size: 12px;
+    color: rgba(250,250,248,0.5);
+  }
+  .social-link:hover { border-color: var(--blush); background: rgba(242,196,208,0.05); color: var(--blush); }
+
+  /* ── ABOUT PAGE ── */
+  .page-hero {
+    height: 60vh;
+    min-height: 480px;
+    background: var(--black);
+    display: flex;
+    align-items: flex-end;
+    padding: 80px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #1a1a1a 0%, #0d0d0d 100%);
+  }
+  .page-hero::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 40%;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 28px,
+      rgba(242,196,208,0.025) 28px,
+      rgba(242,196,208,0.025) 29px
+    );
+  }
+  .page-hero-content { position: relative; z-index: 2; }
+  .page-hero-label { color: var(--blush); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px; }
+  .page-hero-title {
+    font-family: var(--serif);
+    font-size: clamp(44px, 6vw, 80px);
+    color: var(--white);
+    font-weight: 400;
+    line-height: 1.1;
+    max-width: 600px;
+  }
+  .page-hero-title em { font-style: italic; color: var(--blush); }
+
+  .story-section { background: var(--white); }
+  .story-inner {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .story-sticky { position: sticky; top: 100px; }
+  .story-body { font-size: 16px; line-height: 1.9; color: var(--gray-600); }
+  .story-body p { margin-bottom: 24px; }
+  .story-body strong { color: var(--black); font-weight: 500; }
+
+  /* About class details */
+  .class-detail {
+    border-top: 1px solid var(--gray-200);
+    padding: 56px 0;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .class-detail-name {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.2;
+    position: sticky;
+    top: 100px;
+  }
+  .class-detail-body { }
+  .class-detail-desc { font-size: 16px; line-height: 1.8; color: var(--gray-600); margin-bottom: 32px; }
+  .class-detail-tags { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tag {
+    padding: 6px 16px;
+    background: var(--gray-100);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray-600);
+  }
+  .tag-blush { background: rgba(242,196,208,0.2); color: var(--black); }
+  .class-benefits-mini { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .class-benefit-item {
+    font-size: 14px;
+    color: var(--gray-600);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .class-benefit-item::before { content: '—'; color: var(--blush-mid); }
+
+  /* Instructors */
+  .instructors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 64px;
+  }
+  .instructor-card { cursor: default; }
+  .instructor-img {
+    aspect-ratio: 3/4;
+    background: var(--gray-100);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .instructor-img::after {
+    content: 'Instructor\nportrait';
+    white-space: pre;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    text-align: center;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 20px,
+      rgba(0,0,0,0.015) 20px,
+      rgba(0,0,0,0.015) 21px
+    );
+    transition: background 0.3s;
+  }
+  .instructor-card:hover .instructor-img::after {
+    background-color: rgba(242,196,208,0.06);
+  }
+  .instructor-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.7), transparent);
+    padding: 32px 20px 20px;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .instructor-card:hover .instructor-overlay { transform: translateY(0); }
+  .instructor-bio {
+    font-size: 13px;
+    color: rgba(250,250,248,0.8);
+    line-height: 1.6;
+  }
+  .instructor-name { font-family: var(--serif); font-size: 20px; font-weight: 400; }
+  .instructor-role { font-size: 12px; color: var(--gray-400); margin-top: 4px; letter-spacing: 0.06em; }
+
+  /* ── BOOKING PAGE ── */
+  .booking-section { background: var(--white); padding-top: 100px; }
+  .booking-inner { display: grid; grid-template-columns: 280px 1fr; gap: 48px; align-items: start; }
+  .booking-sidebar { position: sticky; top: 100px; }
+  .filter-group { margin-bottom: 36px; }
+  .filter-label { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 14px; display: block; }
+  .filter-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-200);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--gray-600);
+    transition: color 0.2s;
+    user-select: none;
+  }
+  .filter-option:hover { color: var(--black); }
+  .filter-option.active { color: var(--black); font-weight: 500; }
+  .filter-check {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--gray-200);
+    flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .filter-option.active .filter-check {
+    background: var(--black);
+    border-color: var(--black);
+  }
+  .filter-option.active .filter-check::after {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--white);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+
+  .schedule-day { margin-bottom: 48px; }
+  .day-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .day-name { font-family: var(--serif); font-size: 22px; font-weight: 400; }
+  .day-date { font-size: 13px; color: var(--gray-400); }
+  .class-row {
+    display: grid;
+    grid-template-columns: 100px 1fr auto auto;
+    gap: 24px;
+    align-items: center;
+    padding: 20px 24px;
+    margin-bottom: 4px;
+    background: var(--gray-100);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .class-row::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--blush);
+    transform: scaleY(0);
+    transition: transform 0.3s;
+  }
+  .class-row:hover { background: #f0f0ee; transform: translateX(4px); }
+  .class-row:hover::before { transform: scaleY(1); }
+  .class-row-time { font-size: 13px; font-weight: 500; color: var(--gray-600); }
+  .class-row-info {}
+  .class-row-name { font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+  .class-row-instructor { font-size: 12px; color: var(--gray-400); }
+  .class-row-duration { font-size: 12px; color: var(--gray-400); white-space: nowrap; }
+  .class-row-spots {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    background: rgba(242,196,208,0.3);
+    color: var(--black);
+    white-space: nowrap;
+  }
+  .class-row-spots.few { background: rgba(255,200,100,0.3); }
+  .class-row-spots.full { background: var(--gray-200); color: var(--gray-400); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,10,0.7);
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--black);
+    color: var(--white);
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(24px);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    background: var(--black);
+    padding: 36px 40px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none; border: none;
+    color: rgba(250,250,248,0.5);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--white); }
+  .modal-class-type {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blush);
+    margin-bottom: 12px;
+  }
+  .modal-class-name {
+    font-family: var(--serif);
+    font-size: 28px;
+    color: var(--white);
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+  .modal-meta { display: flex; gap: 20px; }
+  .modal-meta-item { font-size: 13px; color: rgba(250,250,248,0.5); }
+  .modal-meta-item strong { color: rgba(250,250,248,0.85); }
+  .modal-body { padding: 36px 40px; }
+  .modal .modal-desc { color: rgba(250,250,248,0.7); }
+  .modal .modal-section-title { color: rgba(250,250,248,0.7); }
+  .modal .modal-instructor-row strong { color: var(--white); }
+  .modal .instructor-avatar { background: rgba(250,250,248,0.08); color: rgba(250,250,248,0.7); }
+  .modal .tag { background: rgba(250,250,248,0.08); color: rgba(250,250,248,0.85); border-color: rgba(250,250,248,0.12); }
+  .modal-desc { font-size: 15px; line-height: 1.8; color: var(--gray-600); margin-bottom: 32px; }
+  .modal-section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 14px; }
+  .modal-instructor-row { display: flex; gap: 16px; align-items: center; margin-bottom: 32px; }
+  .instructor-avatar {
+    width: 48px; height: 48px;
+    background: var(--gray-200);
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--gray-400);
+  }
+  .modal-cta {
+    width: 100%;
+    padding: 18px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s;
+    margin-top: 8px;
+  }
+  .modal-cta { background: rgba(250,250,248,0.06); color: var(--white); }
+  .modal-cta:hover { background: rgba(250,250,248,0.12); }
+  .modal-cta-blush {
+    width: 100%;
+    padding: 18px;
+    background: var(--white);
+    color: var(--black);
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s;
+  }
+  .modal-cta-blush:hover { background: #ddd; }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+  }
+  .pricing-card {
+    background: var(--white);
+    color: var(--black);
+    padding: 48px 36px;
+    text-align: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .pricing-card .btn-pricing { margin-top: auto; }
+  .pricing-card.featured {
+    background: var(--white);
+    color: var(--black);
+  }
+  .pricing-card.featured .pricing-price { color: var(--black); }
+  .pricing-card.featured .pricing-desc { color: var(--gray-500); }
+  .pricing-badge {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--white);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+  }
+  .pricing-name { font-family: var(--serif); font-size: 22px; margin-bottom: 8px; }
+  .pricing-price { font-family: var(--serif); font-size: 52px; line-height: 1; margin: 20px 0 8px; }
+  .pricing-period { font-size: 12px; color: var(--gray-400); }
+  .pricing-desc { font-size: 14px; color: var(--gray-600); line-height: 1.6; margin: 20px 0; }
+  .pricing-features { list-style: none; margin-bottom: 32px; }
+  .pricing-feature { font-size: 13px; padding: 10px 0; border-bottom: 1px solid var(--gray-200); color: var(--gray-600); }
+  .pricing-card.featured .pricing-feature { border-bottom-color: var(--gray-200); color: var(--gray-600); }
+  .btn-pricing {
+    width: 100%;
+    padding: 14px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s;
+  }
+  .btn-pricing:hover { background: #333; }
+  .pricing-card.featured .btn-pricing { background: var(--black); color: var(--white); }
+  .pricing-card.featured .btn-pricing:hover { background: #333; }
+
+  /* Sticky mobile book */
+  .sticky-book {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 90;
+    padding: 12px 20px;
+    background: var(--black);
+    border-top: 1px solid rgba(250,250,248,0.08);
+  }
+  .sticky-book button {
+    width: 100%;
+    padding: 15px;
+    background: var(--blush);
+    color: var(--black);
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+
+  /* View toggle */
+  .view-toggle { display: flex; gap: 0; }
+  .toggle-btn {
+    padding: 10px 20px;
+    background: var(--gray-100);
+    border: none;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    color: var(--gray-400);
+    transition: background 0.2s, color 0.2s;
+  }
+  .toggle-btn.active { background: var(--black); color: var(--white); }
+
+  /* Divider */
+  .divider { width: 40px; height: 1px; background: var(--blush-mid); margin: 24px 0; }
+
+  /* First timer */
+  .first-timer {
+    background: var(--blush-light);
+    border: 1px solid rgba(242,196,208,0.5);
+    padding: 32px;
+    margin-bottom: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+  .first-timer-title { font-family: var(--serif); font-size: 20px; margin-bottom: 6px; }
+  .first-timer-body { font-size: 14px; color: var(--gray-600); }
+
+  /* ── ACCOUNT PAGE ── */
+  .auth-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #e8e6e4;
+  }
+  .auth-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-left::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 30% 60%, rgba(242,196,208,0.07) 0%, transparent 60%),
+      repeating-linear-gradient(45deg, transparent, transparent 28px, rgba(242,196,208,0.02) 28px, rgba(242,196,208,0.02) 29px);
+  }
+  .auth-left-content { position: relative; z-index: 1; }
+  .auth-brand { font-family: var(--serif); font-size: 22px; color: var(--white); margin-bottom: 64px; cursor: pointer; }
+  .auth-headline { font-family: var(--serif); font-size: clamp(32px, 3vw, 48px); color: var(--white); font-weight: 400; line-height: 1.15; margin-bottom: 24px; }
+  .auth-headline em { font-style: italic; color: var(--blush); }
+  .auth-sub { font-size: 15px; color: rgba(250,250,248,0.45); line-height: 1.7; max-width: 340px; }
+  .auth-perks { list-style: none; margin-top: 48px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-perk { display: flex; gap: 14px; align-items: center; font-size: 14px; color: rgba(250,250,248,0.55); }
+  .auth-perk-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blush); flex-shrink: 0; }
+
+  .auth-right {
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 72px;
+  }
+  .auth-tabs { display: flex; gap: 0; margin-bottom: 40px; border-bottom: 1px solid var(--gray-200); }
+  .auth-tab {
+    padding: 12px 0;
+    margin-right: 32px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    background: none; border: none;
+    font-family: var(--sans);
+    color: var(--gray-400);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .auth-tab.active { color: var(--black); border-bottom-color: var(--black); }
+  .auth-title { font-family: var(--serif); font-size: 28px; font-weight: 400; margin-bottom: 8px; }
+  .auth-subtitle { font-size: 14px; color: var(--gray-400); margin-bottom: 36px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+  .form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-600); }
+  .form-input {
+    padding: 14px 16px;
+    border: 1px solid var(--gray-200);
+    background: var(--white);
+    font-size: 15px;
+    font-family: var(--sans);
+    color: var(--black);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--black); }
+  .form-input.error { border-color: #e05555; }
+  .form-error { font-size: 12px; color: #e05555; margin-top: 4px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .btn-form {
+    width: 100%;
+    padding: 16px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .btn-form:hover { background: #222; }
+  .auth-switch { font-size: 13px; color: var(--gray-400); margin-top: 20px; text-align: center; }
+  .auth-switch span { color: var(--black); cursor: pointer; font-weight: 500; text-decoration: underline; }
+
+  /* Account Dashboard */
+  .account-page { min-height: 100vh; padding-top: 72px; background: var(--white); }
+  .account-header {
+    background: var(--black);
+    padding: 60px 48px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .account-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 50% 80% at 80% 50%, rgba(242,196,208,0.06) 0%, transparent 60%);
+  }
+  .account-header-inner { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+  .account-greeting { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blush); margin-bottom: 12px; }
+  .account-name { font-family: var(--serif); font-size: clamp(28px, 3vw, 42px); color: var(--white); font-weight: 400; margin-bottom: 8px; }
+  .account-plan-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    background: rgba(242,196,208,0.15);
+    border: 1px solid rgba(242,196,208,0.25);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blush);
+    margin-bottom: 36px;
+  }
+  .account-nav-tabs { display: flex; gap: 0; }
+  .account-tab {
+    padding: 16px 24px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: none; border: none;
+    font-family: var(--sans);
+    color: rgba(250,250,248,0.4);
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .account-tab.active { color: var(--white); border-bottom-color: var(--blush); }
+  .account-tab:hover { color: rgba(250,250,248,0.75); }
+  .account-body { max-width: 1200px; margin: 0 auto; padding: 56px 48px; }
+
+  /* Account Overview */
+  .overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 48px; }
+  .stat-card { background: var(--gray-100); padding: 32px; }
+  .stat-card-num { font-family: var(--serif); font-size: 42px; font-weight: 400; line-height: 1; margin-bottom: 8px; }
+  .stat-card-label { font-size: 12px; color: var(--gray-400); letter-spacing: 0.06em; }
+
+  /* Upcoming classes in account */
+  .upcoming-class {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 20px 24px;
+    background: var(--gray-100);
+    margin-bottom: 4px;
+    transition: background 0.2s;
+  }
+  .upcoming-class:hover { background: #eeeeec; }
+  .upcoming-time { font-size: 13px; font-weight: 500; color: var(--gray-600); line-height: 1.4; }
+  .upcoming-date { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+  .upcoming-cancel {
+    padding: 7px 16px;
+    background: none;
+    border: 1px solid var(--gray-200);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    color: var(--gray-400);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .upcoming-cancel:hover { border-color: #e05555; color: #e05555; }
+
+  /* Plan cards in account */
+  .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .plan-card {
+    border: 1px solid var(--gray-200);
+    padding: 36px 28px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .plan-card.current { border-color: var(--black); }
+  .plan-card.current::before {
+    content: 'Current Plan';
+    position: absolute;
+    top: -11px; left: 20px;
+    background: var(--black);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+  }
+  .plan-card-name { font-family: var(--serif); font-size: 20px; margin-bottom: 6px; }
+  .plan-card-price { font-family: var(--serif); font-size: 36px; margin: 16px 0 4px; }
+  .plan-card-period { font-size: 12px; color: var(--gray-400); margin-bottom: 16px; }
+  .plan-card-features { list-style: none; margin-bottom: 28px; }
+  .plan-card-feature { font-size: 13px; color: var(--gray-600); padding: 8px 0; border-bottom: 1px solid var(--gray-200); display: flex; gap: 8px; align-items: center; }
+  .plan-card-feature::before { content: '✓'; color: var(--blush-mid); font-size: 11px; }
+  .btn-upgrade {
+    width: 100%;
+    padding: 13px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s;
+  }
+  .btn-upgrade:hover { background: #333; }
+  .btn-upgrade:disabled { background: var(--gray-200); color: var(--gray-400); cursor: default; }
+  .btn-upgrade.blush { background: var(--blush); color: var(--black); }
+  .btn-upgrade.blush:hover { background: var(--blush-mid); }
+
+  /* ── PAYMENT MODAL ── */
+  .payment-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,10,0.75);
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .payment-overlay.open { opacity: 1; pointer-events: all; }
+  .payment-modal {
+    background: var(--white);
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .payment-overlay.open .payment-modal { transform: translateY(0); }
+  .payment-header {
+    background: var(--black);
+    padding: 32px 40px;
+    position: relative;
+  }
+  .payment-close {
+    position: absolute; top: 18px; right: 18px;
+    background: none; border: none;
+    color: rgba(250,250,248,0.4); font-size: 18px;
+    cursor: pointer; transition: color 0.2s;
+  }
+  .payment-close:hover { color: var(--white); }
+  .payment-plan-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blush); margin-bottom: 8px; }
+  .payment-plan-name { font-family: var(--serif); font-size: 26px; color: var(--white); margin-bottom: 4px; }
+  .payment-plan-price { font-size: 14px; color: rgba(250,250,248,0.5); }
+  .payment-body { padding: 36px 40px; }
+  .payment-section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 16px; display: block; }
+  .card-visual {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 28px;
+    position: relative;
+    height: 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-chip {
+    width: 30px; height: 22px;
+    background: linear-gradient(135deg, #d4a843, #f0c84a);
+    border-radius: 3px;
+  }
+  .card-number-display {
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.2em;
+  }
+  .card-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+  .card-label-small { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 3px; }
+  .card-value { font-size: 13px; color: rgba(255,255,255,0.8); letter-spacing: 0.06em; }
+  .card-brand { font-family: var(--serif); font-size: 18px; font-style: italic; color: rgba(255,255,255,0.4); }
+  .input-card {
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.12em;
+  }
+  .payment-success {
+    text-align: center;
+    padding: 40px 0;
+  }
+  .success-icon {
+    width: 56px; height: 56px;
+    background: rgba(242,196,208,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 22px;
+  }
+  .success-title { font-family: var(--serif); font-size: 28px; margin-bottom: 10px; }
+  .success-sub { font-size: 14px; color: var(--gray-600); line-height: 1.6; margin-bottom: 32px; }
+
+  @media (max-width: 768px) {
+    .auth-page { grid-template-columns: 1fr; }
+    .auth-left { display: none; }
+    .auth-right { padding: 80px 28px 40px; }
+    .account-header { padding: 60px 24px 0; }
+    .account-body { padding: 40px 24px; }
+    .overview-grid { grid-template-columns: 1fr 1fr; }
+    .plan-grid { grid-template-columns: 1fr; }
+    .upcoming-class { grid-template-columns: 1fr auto; }
+    .upcoming-time { grid-column: 1; }
+    .payment-body { padding: 24px; }
+    .payment-header { padding: 24px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  /* TWEAKS */
+  .tweaks-panel {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 500;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    width: 280px;
+    display: none;
+  }
+  .tweaks-panel.visible { display: block; }
+  .tweaks-header {
+    padding: 16px 20px;
+    background: var(--black);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tweaks-title { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--white); }
+  .tweaks-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .tweak-row { display: flex; flex-direction: column; gap: 6px; }
+  .tweak-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-400); }
+  .tweak-select, .tweak-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--gray-200);
+    font-size: 13px;
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--black);
+    appearance: none;
+  }
+  .color-row { display: flex; gap: 8px; }
+  .color-swatch {
+    width: 28px; height: 28px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .color-swatch.active { border-color: var(--black); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .classes-grid { grid-template-columns: repeat(2, 1fr); max-width: 720px; }
+    .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .about-preview-inner { grid-template-columns: 1fr; gap: 48px; }
+    .benefits-inner { grid-template-columns: 1fr; }
+    .benefits-image { aspect-ratio: 16/9; }
+    .instructors-grid { grid-template-columns: repeat(2, 1fr); }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .booking-inner { grid-template-columns: 1fr; }
+    .booking-sidebar { position: static; }
+    .story-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .section { padding: 80px 24px; }
+    .section-sm { padding: 56px 24px; }
+    .classes-section { padding: 80px 24px; }
+    .nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .classes-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+    .footer { padding: 56px 24px 24px; }
+    .hero-content { padding: 0 24px; margin-left: 0; }
+    .hero-image-placeholder { display: none; }
+    .hero-veil { background: rgba(10,10,10,0.7); }
+    .sticky-book { display: block; }
+    .page-hero { padding: 80px 24px 48px; }
+    .instructors-grid { grid-template-columns: 1fr; }
+    .class-detail { grid-template-columns: 1fr; gap: 24px; }
+    .class-detail-name { position: static; }
+    .modal-body { padding: 24px; }
+    .modal-header { padding: 28px 24px; }
+    .first-timer { flex-direction: column; }
+    .footer-bottom { flex-direction: column; gap: 16px; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="140" fill="#0a0a0a"/>
+  <rect x="20" y="30" width="80" height="80" fill="#F2C4D0" opacity="0.15"/>
+  <text x="60" y="70" font-family="serif" font-size="18" fill="#F2C4D0" text-anchor="middle" dominant-baseline="middle" font-style="italic">Forma</text>
+  <rect x="110" y="50" width="70" height="50" fill="none" stroke="#F2C4D0" stroke-width="0.5" opacity="0.4"/>
+</svg>
+</template>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState, useEffect, useRef, useCallback } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentColor": "#F2C4D0",
+  "headingFont": "Playfair Display",
+  "heroTagline": "Sculpt the life you deserve",
+  "studioName": "Circus Studio"
+}/*EDITMODE-END*/;
+
+// ── SCHEDULE DATA ──
+const SCHEDULE = [
+  {
+    day: "Monday", date: "Apr 28",
+    classes: [
+      { id: 1, time: "6:30 AM", duration: "50 min", name: "Fire Sculpt & Tone", type: "Fire Sculpt & Tone", instructor: "Instructor One", spots: 4, level: "All Levels", price: 38 },
+      { id: 2, time: "8:00 AM", duration: "45 min", name: "Fire Pilates Flow", type: "Fire Pilates Flow", instructor: "Instructor Two", spots: 8, level: "Beginner", price: 28 },
+      { id: 3, time: "12:00 PM", duration: "50 min", name: "Fire Strength & Power", type: "Fire Strength & Power", instructor: "Instructor One", spots: 1, level: "Advanced", price: 38 },
+      { id: 4, time: "6:00 PM", duration: "50 min", name: "Fire Sculpt & Tone", type: "Fire Sculpt & Tone", instructor: "Instructor Three", spots: 2, level: "All Levels", price: 38 },
+    ]
+  },
+  {
+    day: "Tuesday", date: "Apr 29",
+    classes: [
+      { id: 5, time: "7:00 AM", duration: "50 min", name: "Fire Pilates Flow", type: "Fire Pilates Flow", instructor: "Instructor Three", spots: 6, level: "All Levels", price: 28 },
+      { id: 6, time: "9:30 AM", duration: "45 min", name: "Fire Sculpt & Tone", type: "Fire Sculpt & Tone", instructor: "Instructor Two", spots: 0, level: "All Levels", price: 38 },
+      { id: 7, time: "5:30 PM", duration: "50 min", name: "Fire Strength & Power", type: "Fire Strength & Power", instructor: "Instructor One", spots: 3, level: "Intermediate", price: 38 },
+      { id: 8, time: "7:00 PM", duration: "45 min", name: "Fire Pilates Flow", type: "Fire Pilates Flow", instructor: "Instructor Three", spots: 10, level: "All Levels", price: 28 },
+    ]
+  },
+  {
+    day: "Wednesday", date: "Apr 30",
+    classes: [
+      { id: 9,  time: "6:30 AM", duration: "50 min", name: "Fire Sculpt & Tone", type: "Fire Sculpt & Tone", instructor: "Instructor One", spots: 5, level: "All Levels", price: 38 },
+      { id: 10, time: "10:00 AM", duration: "60 min", name: "Fire Strength & Power", type: "Fire Strength & Power", instructor: "Instructor Two", spots: 1, level: "Advanced", price: 38 },
+      { id: 11, time: "12:30 PM", duration: "45 min", name: "Fire Pilates Flow", type: "Fire Pilates Flow", instructor: "Instructor Three", spots: 7, level: "Beginner", price: 28 },
+      { id: 12, time: "6:00 PM", duration: "50 min", name: "Fire Sculpt & Tone", type: "Fire Sculpt & Tone", instructor: "Instructor Two", spots: 1, level: "Intermediate", price: 38 },
+    ]
+  },
+];
+
+const CLASS_TYPES = ["All", "Fire Sculpt & Tone", "Fire Pilates Flow", "Fire Strength & Power"];
+const INSTRUCTORS = ["All Instructors", "Instructor One", "Instructor Two", "Instructor Three"];
+const TIMES = ["All Times", "Morning (6–9 AM)", "Midday (9 AM–3 PM)", "Evening (3 PM+)"];
+
+// ── PAGE ORDER for direction-aware transitions ──
+const PAGE_ORDER = ['home','about','booking','account'];
+
+// ── CURSOR GLOW ──
+function CursorGlow() {
+  const ref = useRef(null);
+  useEffect(() => {
+    let x = window.innerWidth/2, y = window.innerHeight/2;
+    let cx = x, cy = y, raf;
+    const move = (e) => { x = e.clientX; y = e.clientY; };
+    const tick = () => {
+      cx += (x - cx) * 0.08;
+      cy += (y - cy) * 0.08;
+      if (ref.current) { ref.current.style.left = cx+'px'; ref.current.style.top = cy+'px'; }
+      raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener('mousemove', move);
+    raf = requestAnimationFrame(tick);
+    return () => { window.removeEventListener('mousemove', move); cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={ref} className="cursor-glow"/>;
+}
+
+// ── TEXT SCRAMBLE ──
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%&*';
+function useScramble(target, delay = 0) {
+  const [display, setDisplay] = useState('');
+  useEffect(() => {
+    let frame = 0, raf;
+    const timeout = setTimeout(() => {
+      const tick = () => {
+        setDisplay(target.split('').map((ch, i) => {
+          if (ch === ' ' || ch === '\n') return ch;
+          if (frame >= i * 2 + 8) return ch;
+          return CHARS[Math.floor(Math.random() * CHARS.length)];
+        }).join(''));
+        frame++;
+        if (frame < target.length * 2 + 8) raf = requestAnimationFrame(tick);
+        else setDisplay(target);
+      };
+      raf = requestAnimationFrame(tick);
+    }, delay);
+    return () => { clearTimeout(timeout); cancelAnimationFrame(raf); };
+  }, [target, delay]);
+  return display || target.split('').map(() => CHARS[0]).join('');
+}
+
+function ScrambleHero({ children, delay = 0 }) {
+  const text = typeof children === 'string' ? children : '';
+  const display = useScramble(text, delay);
+  return <span style={{fontFamily:'inherit'}}>{display}</span>;
+}
+
+// ── CHAR SPLIT TITLE ──
+function CharSplitTitle({ children, className='', style={}, tag='h2', delay=0 }) {
+  const ref = useRef(null);
+  const [vis, setVis] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVis(true); }, { threshold: 0.2 });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const text = typeof children === 'string' ? children : '';
+  const Tag = tag;
+  let charIdx = 0;
+  return (
+    <Tag ref={ref} className={`char-split ${vis?'revealed':''} ${className}`} style={{...style, lineHeight:1.15}}>
+      {text.split(' ').map((word, wi) => (
+        <span key={wi} style={{display:'inline-block', marginRight:'0.22em', whiteSpace:'nowrap'}}>
+          {word.split('').map((ch) => {
+            const idx = charIdx++;
+            return (
+              <span key={idx} className="char-split-char">
+                <span className="char-split-inner" style={{transitionDelay:`${delay + idx*0.035}s`}}>{ch}</span>
+              </span>
+            );
+          })}
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+// ── WORD SPLIT TITLE (for longer body headings) ──
+function SplitTitle({ children, className='', style={}, tag='h2', delay=0 }) {
+  const ref = useRef(null);
+  const [vis, setVis] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVis(true); }, { threshold: 0.2 });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const text = typeof children === 'string' ? children : '';
+  const Tag = tag;
+  return (
+    <Tag ref={ref} className={`word-split ${vis?'revealed':''} ${className}`} style={style}>
+      {text.split(' ').map((w,i) => (
+        <span key={i} className="word-split-word">
+          <span className="word-split-inner" style={{transitionDelay:`${delay+i*0.08}s`}}>{w}</span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+// ── COUNT UP ──
+function CountUp({ target, suffix='', duration=1600 }) {
+  const [val, setVal] = useState(0);
+  const ref = useRef(null);
+  const started = useRef(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !started.current) {
+        started.current = true;
+        const end = parseInt(target);
+        if (isNaN(end)) { setVal(target); return; }
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min((now-start)/duration, 1);
+          const eased = 1-Math.pow(1-p,4);
+          setVal(Math.round(eased*end));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }, { threshold: 0.5 });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, [target]);
+  return <span ref={ref}>{val}{suffix}</span>;
+}
+
+// ── DRAW LINE ──
+function DrawLine({ style={} }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) e.target.classList.add('revealed'); }, { threshold: 0.5 });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return <span ref={ref} className="draw-line" style={{width:40,height:1,background:'var(--blush-mid)',display:'block',...style}}/>;
+}
+
+// ── 3D TILT CARD ──
+function TiltCard({ children, className='', style={}, onClick }) {
+  const ref = useRef(null);
+  const handleMove = (e) => {
+    const el = ref.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top)  / r.height - 0.5;
+    el.style.transform = `perspective(800px) rotateY(${x*14}deg) rotateX(${-y*14}deg) scale3d(1.03,1.03,1.03)`;
+  };
+  const handleLeave = () => {
+    if (ref.current) ref.current.style.transform = 'perspective(800px) rotateY(0) rotateX(0) scale3d(1,1,1)';
+  };
+  return (
+    <div ref={ref} className={`tilt-card ${className}`} style={style}
+      onMouseMove={handleMove} onMouseLeave={handleLeave} onClick={onClick}>
+      <div className="tilt-shine"/>
+      {children}
+    </div>
+  );
+}
+
+// ── MAGNETIC BUTTON ──
+function MagneticBtn({ children, className='', style={}, onClick }) {
+  const ref = useRef(null);
+  const handleMove = (e) => {
+    const el = ref.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width/2) * 0.35;
+    const y = (e.clientY - r.top  - r.height/2) * 0.35;
+    el.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  const handleLeave = () => {
+    if (ref.current) ref.current.style.transform = 'translate(0,0)';
+  };
+  return (
+    <div className="magnetic-wrap" onMouseMove={handleMove} onMouseLeave={handleLeave}>
+      <button ref={ref} className={className} style={{...style, transition:'transform 0.3s cubic-bezier(0.16,1,0.3,1)'}} onClick={onClick}>
+        {children}
+      </button>
+    </div>
+  );
+}
+
+// ── SCROLL REVEAL HOOK ──
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal, .reveal-scale, .reveal-left, .reveal-right, .reveal-clip, .stagger-grid');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+    }, { threshold: 0.1 });
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  });
+}
+
+// ── HERO AURORA ──
+function HeroAurora() {
+  return (
+    <div className="hero-aurora">
+      <div className="hero-aurora-blob" style={{
+        width:600,height:600,left:'-5%',top:'-10%',
+        background:'radial-gradient(circle, rgba(242,196,208,0.15) 0%, transparent 60%)',
+        animation:'aurora1 12s ease-in-out infinite',
+      }}/>
+      <div className="hero-aurora-blob" style={{
+        width:500,height:500,right:'-5%',bottom:'10%',
+        background:'radial-gradient(circle, rgba(180,140,200,0.1) 0%, transparent 60%)',
+        animation:'aurora2 9s ease-in-out infinite',
+      }}/>
+      <div className="hero-aurora-blob" style={{
+        width:300,height:300,left:'40%',top:'30%',
+        background:'radial-gradient(circle, rgba(242,196,208,0.08) 0%, transparent 60%)',
+        animation:'aurora1 7s ease-in-out infinite reverse',
+      }}/>
+    </div>
+  );
+}
+
+// ── HERO PARTICLES ──
+function HeroParticles() {
+  const particles = Array.from({length:14},(_,i)=>({
+    id:i, left:`${8+Math.random()*84}%`, bottom:`${3+Math.random()*35}%`,
+    size:`${2+Math.random()*5}px`, dur:`${5+Math.random()*7}s`,
+    delay:`${Math.random()*6}s`, drift:`${-20+Math.random()*40}px`,
+  }));
+  return <>
+    {particles.map(p=>(
+      <div key={p.id} className="hero-particle" style={{
+        left:p.left,bottom:p.bottom,width:p.size,height:p.size,
+        animationDuration:p.dur,animationDelay:p.delay,
+        '--drift':p.drift,
+      }}/>
+    ))}
+  </>;
+}
+
+// ── PAGE WRAPPER ──
+function PageWrapper({ pageKey, prevPage, children }) {
+  const [cls, setCls] = useState('page-iris');
+  useEffect(() => {
+    const prev = PAGE_ORDER.indexOf(prevPage);
+    const curr = PAGE_ORDER.indexOf(pageKey);
+    // Use iris for first load, directional slide for nav changes
+    const dir = prev < 0 ? 'page-iris' : curr > prev ? 'page-enter-right' : 'page-enter-left';
+    setCls(dir);
+    const t = setTimeout(() => setCls(''), 700);
+    return () => clearTimeout(t);
+  }, [pageKey]);
+  return <div className={cls}>{children}</div>;
+}
+
+
+
+// ── NAV ──
+function Nav({ page, setPage, tweaks, user }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.style.overflow = '';
+  }, [page]);
+
+  const go = (p) => { setPage(p); setMenuOpen(false); };
+
+  return (
+    <>
+      <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
+        <div className="nav-logo" onClick={() => go('home')}>
+          <img src="circus-logo.png" alt="" style={{width:52, height:52, borderRadius:'50%', objectFit:'cover', flexShrink:0}}/>
+          <span>{tweaks.studioName}</span>
+        </div>
+        <div className="nav-links">
+          {['home','about','booking','account'].map(p => (
+            <button key={p} className={`nav-link ${page===p?'active':''}`} onClick={() => go(p)}>
+              {p === 'home' ? 'Home' : p === 'about' ? 'About' : p === 'booking' ? 'Schedule' : user ? (user.name.split(' ')[0]) : 'Account'}
+            </button>
+          ))}
+          <button className="nav-book" onClick={() => go('booking')}>Book a Class</button>
+        </div>
+        <button className="nav-hamburger" onClick={() => setMenuOpen(true)} aria-label="Menu">
+          <span/><span/><span/>
+        </button>
+      </nav>
+
+      <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
+        <button className="mobile-menu-close" onClick={() => setMenuOpen(false)}>✕</button>
+        {['home','about','booking','account'].map(p => (
+          <button key={p} className="mobile-menu-link" onClick={() => go(p)}>
+            {p === 'home' ? 'Home' : p === 'about' ? 'About' : p === 'booking' ? 'Schedule' : 'Account'}
+          </button>
+        ))}
+        <button className="btn-primary" onClick={() => go('booking')}>Book a Class</button>
+      </div>
+    </>
+  );
+}
+
+// ── FOOTER ──
+function Footer({ setPage, tweaks }) {
+  return (
+    <footer className="footer">
+      <div className="footer-inner">
+        <div>
+          <div className="footer-brand">{tweaks.studioName}</div>
+          <div className="footer-tagline">A boutique Pilates studio dedicated<br/>to strength, balance, and transformation.</div>
+          <div style={{marginTop: 28, display:'flex', gap: 12}}>
+            {['IG','FB','TK','PT'].map(s => (
+              <div key={s} className="social-link">{s}</div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="footer-col-title">Studio</div>
+          {['About Us','Our Team','Philosophy'].map(l => (
+            <button key={l} className="footer-link">{l}</button>
+          ))}
+        </div>
+        <div>
+          <div className="footer-col-title">Classes</div>
+          {['Fire Sculpt & Tone','Fire Pilates Flow','Fire Strength & Power'].map(l => (
+            <button key={l} className="footer-link">{l}</button>
+          ))}
+        </div>
+        <div>
+          <div className="footer-col-title">Contact</div>
+          <button className="footer-link">hello@[studio].com</button>
+          <button className="footer-link">+1 (XXX) XXX-XXXX</button>
+          <button className="footer-link">[Street Address], [City]</button>
+          <div style={{marginTop: 20}}>
+            <div className="footer-col-title">Hours</div>
+            <button className="footer-link">Mon–Fri: 6 AM – 9 PM</button>
+            <button className="footer-link">Sat–Sun: 8 AM – 6 PM</button>
+          </div>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <span>© 2026 {tweaks.studioName}. All rights reserved.</span>
+        <span>Privacy · Terms</span>
+      </div>
+    </footer>
+  );
+}
+
+// ── HERO PHOTO UPLOAD ──
+function HeroPhoto() {
+  const [src, setSrc] = useState(() => localStorage.getItem('sf_hero_photo') || null);
+  const inputRef = useRef(null);
+
+  const handleFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setSrc(ev.target.result);
+      localStorage.setItem('sf_hero_photo', ev.target.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemove = (e) => {
+    e.stopPropagation();
+    setSrc(null);
+    localStorage.removeItem('sf_hero_photo');
+  };
+
+  return (
+    <div
+      onClick={() => inputRef.current.click()}
+      style={{
+        position: 'absolute', right: 0, top: 0, bottom: 0, width: '48%',
+        cursor: 'pointer', overflow: 'hidden',
+        background: src ? 'transparent' : 'linear-gradient(180deg, #ecebe9 0%, #f4e6ea 100%)',
+      }}
+    >
+      <input ref={inputRef} type="file" accept="image/*" style={{display:'none'}} onChange={handleFile}/>
+      {src ? (
+        <>
+          <img src={src} alt="Hero" style={{width:'100%', height:'100%', objectFit:'cover', display:'block'}}/>
+          <div style={{
+            position:'absolute', inset:0,
+            background:'linear-gradient(90deg, rgba(10,10,10,0.5) 0%, transparent 40%)',
+            pointerEvents:'none'
+          }}/>
+          <button
+            onClick={handleRemove}
+            style={{
+              position:'absolute', top:16, right:16,
+              background:'rgba(0,0,0,0.5)', border:'1px solid rgba(255,255,255,0.2)',
+              color:'#fff', padding:'6px 14px', fontSize:11, letterSpacing:'0.1em',
+              textTransform:'uppercase', cursor:'pointer', fontFamily:'var(--sans)',
+              backdropFilter:'blur(8px)'
+            }}
+          >Remove</button>
+          <div style={{
+            position:'absolute', bottom:16, right:16,
+            background:'rgba(0,0,0,0.5)', border:'1px solid rgba(255,255,255,0.15)',
+            color:'rgba(255,255,255,0.6)', padding:'6px 14px', fontSize:11,
+            letterSpacing:'0.1em', textTransform:'uppercase', fontFamily:'var(--sans)',
+            backdropFilter:'blur(8px)', cursor:'pointer'
+          }}>Change photo</div>
+        </>
+      ) : (
+        <div style={{
+          position:'absolute', inset:0, display:'flex', flexDirection:'column',
+          alignItems:'center', justifyContent:'center', gap:14,
+          background: 'repeating-linear-gradient(45deg, transparent, transparent 28px, rgba(242,196,208,0.03) 28px, rgba(242,196,208,0.03) 29px)',
+        }}>
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="rgba(242,196,208,0.4)" strokeWidth="1.2">
+            <rect x="3" y="7" width="30" height="22" rx="1"/>
+            <circle cx="18" cy="18" r="6"/>
+            <path d="M13 7 L15.5 3 H20.5 L23 7"/>
+          </svg>
+          <span style={{fontSize:11, letterSpacing:'0.16em', textTransform:'uppercase', color:'rgba(242,196,208,0.4)', textAlign:'center', lineHeight:1.6}}>
+            Click to add<br/>hero photo
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── HOME ──
+function HomePage({ setPage, tweaks }) {
+  useReveal();
+
+  const classes = [
+    { num: '01', name: 'Fire Sculpt & Tone', desc: 'Turn up the heat and fire up your core with our creative Mat Pilates, Barre and Yoga with strength, cardio, and endurance training — high energy low impact workouts designed to heal, lengthen and strengthen the body with a creative controlled flow.', icon: '⟋' },
+    { num: '02', name: 'Fire Pilates Flow', desc: 'Turn up the heat and fire up your core. Classic Mat Pilates high energy low impact workouts designed to heal, lengthen and strengthen the body with a creative controlled flow. Perfect for all levels — beginner, intermediate, and advanced.', icon: '◻' },
+    { num: '03', name: 'Fire Strength & Power', desc: 'Turn up the heat and fire up your larger muscle groups with our strength mat, pilates and yoga fusion class. Perfect for intermediate and advanced clients.', icon: '◇' },
+  ];
+
+  const testimonials = [
+    { quote: "[Studio Name] changed how I live in my body. After [TIME], I stand differently, move differently — I feel genuinely strong.", name: "[Client Name]", role: "Member since [Year]" },
+    { quote: "The instructors here are unlike any I've worked with. They're precise, encouraging, and truly invested in your progress.", name: "[Client Name]", role: "[Frequency] reformer" },
+    { quote: "Worth every penny. The studio atmosphere alone is worth it — clean, calm, and luxurious. My one non-negotiable.", name: "[Client Name]", role: "Private sessions client" },
+  ];
+
+  const benefits = [
+    { title: "Personalized coaching", body: "Every class is designed so instructors can correct form, adjust intensity, and celebrate your progress." },
+    { title: "A studio you want to be in", body: "Thoughtfully designed space with a calm that begins at the door." },
+    { title: "Full-body results", body: "From posture to flexibility to mental clarity — Pilates works your entire system, not just isolated muscles." },
+    { title: "Mind-body connection", body: "Pilates trains awareness alongside strength — you leave each class more present, focused, and at ease." },
+  ];
+
+  return (
+    <div>
+      {/* HERO */}
+      <section className="hero">
+        <div className="hero-bg"/>
+        <div className="hero-lines"/>
+        <HeroParticles/>
+        <HeroPhoto/>
+        <div className="hero-veil"/>
+        <div className="hero-content">
+          <div className="hero-eyebrow">{tweaks.studioName} — New Jersey</div>
+          <h1 className="hero-title">Strength.<br/><em>Sculpt.</em><br/>Balance.</h1>
+          <p className="hero-sub">{tweaks.heroTagline}.</p>
+          <div className="hero-ctas">
+            <button className="btn-primary" onClick={() => setPage('booking')}>Book a Class</button>
+            <button className="btn-ghost" onClick={() => setPage('booking')}>View Schedule</button>
+          </div>
+        </div>
+        <div className="hero-scroll">
+          <span>Scroll</span>
+          <div className="scroll-line"/>
+        </div>
+      </section>
+
+      {/* ABOUT PREVIEW */}
+      <section className="section about-preview">
+        <div className="container">
+          <div className="about-preview-inner">
+            <div style={{position:'relative'}}>
+              <div className="about-image reveal-scale reveal">
+                <div className="about-image-accent"/>
+              </div>
+            </div>
+            <div>
+              <span className="section-label reveal">Our philosophy</span>
+              <SplitTitle className="section-title" delay={0.1}>Precision in motion. Power in stillness.</SplitTitle>
+              <DrawLine style={{marginTop:24, marginBottom:24}}/>
+              <p className="section-body reveal reveal-delay-2">
+                We believe Pilates is the most intelligent movement practice ever designed. At {tweaks.studioName}, we honor its method — rigorous, precise, and deeply personal. Every class is an opportunity to understand your body better.
+              </p>
+              <p className="section-body reveal reveal-delay-3" style={{marginTop: 20}}>
+                With small class sizes, master-trained instructors, and a studio designed for focus, your experience here is unlike anything else.
+              </p>
+              <div className="about-stats stagger-grid reveal reveal-delay-4">
+                {[['X+', 'Instructors'], ['XX', 'Max class size'], ['X', 'Class formats'], ['Year', 'Established']].map(([n,l]) => (
+                  <div key={l}>
+                    <div className="stat-num">{n}</div>
+                    <div className="stat-label">{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CLASSES */}
+      <section className="classes-section">
+        <div className="container">
+          <div className="classes-header">
+            <span className="section-label reveal" style={{color: 'rgba(242,196,208,0.6)'}}>What we offer</span>
+            <SplitTitle className="section-title" style={{color:'#fafaf8'}} delay={0.1}>Find your practice</SplitTitle>
+            <p className="section-body reveal reveal-delay-2" style={{color:'rgba(250,250,248,0.45)', marginTop:20, textAlign:'center', maxWidth: 420, marginLeft:'auto', marginRight:'auto'}}>
+              Each discipline within the Pilates method offers a distinct path to strength and alignment.
+            </p>
+          </div>
+          <div className="classes-grid stagger-grid">
+            {classes.map((c, i) => (
+              <div key={c.num} className="class-card" onClick={() => setPage('about')}>
+                <div className="class-num">{c.num}</div>
+                <svg className="class-icon" viewBox="0 0 40 40" fill="none" stroke="rgba(242,196,208,0.5)" strokeWidth="1">
+                  {i===0 && <><line x1="8" y1="20" x2="32" y2="20"/><line x1="8" y1="14" x2="32" y2="14"/><line x1="8" y1="26" x2="32" y2="26"/></>}
+                  {i===1 && <rect x="8" y="8" width="24" height="24"/>}
+                  {i===2 && <><circle cx="20" cy="20" r="12"/><line x1="20" y1="8" x2="20" y2="32"/><line x1="8" y1="20" x2="32" y2="20"/></>}
+                  {i===3 && <><circle cx="20" cy="20" r="12"/><circle cx="20" cy="20" r="5"/></>}
+                </svg>
+                <div className="class-name">{c.name}</div>
+                <div className="class-desc">{c.desc}</div>
+                <button className="class-learn">Learn More <span>→</span></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* BENEFITS */}
+      <section className="section benefits-section">
+        <div className="container">
+          <div className="benefits-inner">
+            <div className="benefits-image reveal-left"/>
+            <div>
+              <span className="section-label reveal">The experience</span>
+              <SplitTitle className="section-title" delay={0.1}>Why clients call it life-changing</SplitTitle>
+              <DrawLine style={{marginTop:24, marginBottom:24}}/>
+              <ul className="benefit-list reveal reveal-delay-2">
+                {benefits.map(b => (
+                  <li key={b.title} className="benefit-item">
+                    <div className="benefit-dot"/>
+                    <div>
+                      <div className="benefit-title">{b.title}</div>
+                      <div className="benefit-body">{b.body}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="cta-section">
+        <span className="section-label reveal" style={{color:'rgba(242,196,208,0.5)'}}>Begin today</span>
+        <SplitTitle className="section-title" style={{color:'var(--white)'}} delay={0.08}>Start your Pilates journey today</SplitTitle>
+        <p className="section-body reveal reveal-delay-2" style={{marginTop:20}}>
+          Your first class is the beginning of everything. Join a community that will support your practice for years to come.
+        </p>
+        <div className="reveal reveal-delay-3" style={{marginTop:48, display:'flex', gap:16, justifyContent:'center', flexWrap:'wrap'}}>
+          <button className="btn-primary" onClick={() => setPage('booking')}>Book Now</button>
+          <button className="btn-ghost" onClick={() => setPage('about')}>Learn More</button>
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="section testimonials-section">
+        <div className="container">
+          <span className="section-label reveal">Client stories</span>
+          <SplitTitle className="section-title" delay={0.08}>What our community says</SplitTitle>
+          <div className="testimonials-grid stagger-grid" style={{marginTop:64}}>
+            {testimonials.map((t, i) => (
+              <div key={i} className="testimonial-card">
+                <div className="testimonial-mark">"</div>
+                <p className="testimonial-quote">"{t.quote}"</p>
+                <div className="testimonial-name">{t.name}</div>
+                <div className="testimonial-role">{t.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING */}
+      <section className="section" style={{background:'var(--black)'}}>
+        <div className="container">
+          <span className="section-label reveal" style={{color:'rgba(242,196,208,0.6)'}}>Membership</span>
+          <SplitTitle className="section-title" style={{color:'var(--white)'}} delay={0.08}>Choose your plan</SplitTitle>
+          <div className="pricing-grid stagger-grid" style={{marginTop:64}}>
+            {[
+              { name:'Drop-In', price:'$38', period:'per class', desc:'Perfect for trying out the studio or supplementing your practice.', features:['Single class access','All class types','No commitment'], featured:false },
+              { name:'Monthly', price:'$189', period:'per month', desc:'Unlimited classes. The full experience, every week.', features:['Unlimited classes','Priority booking','Guest passes (2/mo)','10% retail discount'], featured:true, badge:'Most Popular' },
+              { name:'Class Pack', price:'$310', period:'10 classes', desc:'Flexible credits that never expire. Use them on any class, any time.', features:['10 class credits','No expiry date','All class types','Roll-over credits'], featured:false },
+            ].map(p => (
+              <div key={p.name} className={`pricing-card ${p.featured?'featured':''}`}>
+                {p.badge && <div className="pricing-badge">{p.badge}</div>}
+                <div className="pricing-name">{p.name}</div>
+                <div className="pricing-price">{p.price}</div>
+                <div className="pricing-period">{p.period}</div>
+                <div className="pricing-desc">{p.desc}</div>
+                <ul className="pricing-features">
+                  {p.features.map(f=><li key={f} className="pricing-feature">{f}</li>)}
+                </ul>
+                <button className="btn-pricing" onClick={() => setPage('booking')}>Get Started</button>
+              </div>
+            ))}
+          </div>
+          <div className="reveal" style={{textAlign:'center', marginTop:40}}>
+            <button className="btn-ghost" onClick={() => setPage('booking')} style={{borderColor:'rgba(250,250,248,0.25)'}}>
+              View All Plans & Pricing →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <Footer setPage={setPage} tweaks={tweaks}/>
+
+      <div className="sticky-book">
+        <button onClick={() => setPage('booking')}>Book a Class</button>
+      </div>
+    </div>
+  );
+}
+
+// ── ABOUT ──
+function AboutPage({ setPage, tweaks }) {
+  useReveal();
+
+  const classDetails = [
+    {
+      name: "Fire Sculpt & Tone",
+      desc: "Turn up the heat and fire up your core with our creative Mat Pilates, Barre and Yoga with strength, cardio, and endurance training — high energy low impact workouts designed to heal, lengthen and strengthen the body with a creative controlled flow.",
+      benefits: ["Full-body sculpting", "Cardio + endurance", "Improved posture and alignment", "Low-impact, joint-safe training"],
+      level: "All Levels", duration: "50 minutes", size: "Small group"
+    },
+    {
+      name: "Fire Pilates Flow",
+      desc: "Turn up the heat and fire up your core. Classic Mat Pilates high energy low impact workouts designed to heal, lengthen and strengthen the body with a creative controlled flow. Perfect for all levels — beginner, intermediate, and advanced.",
+      benefits: ["Core strength and stability", "Classical technique", "Breath and body awareness", "Flexibility and mobility"],
+      level: "Beginner to Advanced", duration: "45 minutes", size: "Small group"
+    },
+    {
+      name: "Fire Strength & Power",
+      desc: "Turn up the heat and fire up your larger muscle groups with our strength mat, pilates and yoga fusion class. Perfect for intermediate and advanced clients.",
+      benefits: ["Larger muscle group focus", "Strength + power", "Mat, Pilates and yoga fusion", "Advanced challenge"],
+      level: "Intermediate to Advanced", duration: "50 minutes", size: "Small group"
+    },
+  ];
+
+  const instructors = [
+    { name: "[Instructor Name]", role: "Lead Reformer Instructor", bio: "Certified by [Certification] with [X] years of practice. Specializes in rehabilitation and advanced reformer technique.", initial: "IN" },
+    { name: "[Instructor Name]", role: "Mat & Reformer Instructor", bio: "Classical Pilates trained, with a background in [Background]. Known for breath-led, meditative classes.", initial: "IN" },
+    { name: "[Instructor Name]", role: "Private Training Specialist", bio: "Sports performance background and [Certification]. Works with athletes and post-natal clients.", initial: "IN" },
+  ];
+
+  return (
+    <div>
+      <div className="page-hero">
+        <div className="page-hero-content">
+          <h1 className="page-hero-title">Movement as <em>medicine</em>.<br/>Strength as identity.</h1>
+        </div>
+      </div>
+
+      {/* STORY */}
+      <section className="section story-section">
+        <div className="container">
+          <div className="story-inner">
+            <div className="story-sticky">
+              <span className="section-label reveal">Founded Year</span>
+              <h2 className="section-title reveal reveal-delay-1">Why we exist</h2>
+              <div className="divider reveal reveal-delay-2"/>
+            </div>
+            <div className="story-body reveal reveal-delay-2">
+              <p>[Studio Name] began with a simple conviction: that <strong>every person deserves to move with ease and strength</strong>. Our founder, a classically trained fitness coach turned Pilates educator, saw a gap in the market — studios that prioritized volume over precision, aesthetics over substance.</p>
+              <p>We built something different. A studio where <strong>the method is honored in its entirety</strong> — where every cue, every breath, every correction is intentional.</p>
+              <p>In the months since opening, [Studio Name] has helped clients stand taller, move freer, and feel genuinely at home in their bodies. Our community ranges from busy professionals to new mothers, from total beginners to those returning to a long-time practice.</p>
+              <p>What unites them is a shared belief: that <strong>this work changes you</strong>. Not just physically. Something quieter and more lasting happens when you learn to inhabit your body with intention. That is what we're here for.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CLASS DETAILS */}
+      <section className="section" style={{background: 'var(--gray-100)', paddingTop: 80, paddingBottom: 80}}>
+        <div className="container">
+          <span className="section-label reveal">Our disciplines</span>
+          <h2 className="section-title reveal reveal-delay-1">The classes, <em>in depth</em></h2>
+          <div style={{marginTop: 64}}>
+            {classDetails.map((c, i) => (
+              <div key={c.name} className={`class-detail reveal reveal-delay-${(i%3)+1}`}>
+                <div className="class-detail-name">{c.name}</div>
+                <div className="class-detail-body">
+                  <p className="class-detail-desc">{c.desc}</p>
+                  <div className="class-detail-tags">
+                    <span className="tag">{c.level}</span>
+                    <span className="tag">{c.duration}</span>
+                    <span className="tag tag-blush">{c.size}</span>
+                  </div>
+                  <ul className="class-benefits-mini">
+                    {c.benefits.map(b => <li key={b} className="class-benefit-item">{b}</li>)}
+                  </ul>
+                  <button className="btn-primary" style={{marginTop: 28}} onClick={() => setPage('booking')}>Book This Class</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* INSTRUCTORS */}
+      <section className="section">
+        <div className="container">
+          <span className="section-label reveal">The team</span>
+          <h2 className="section-title reveal reveal-delay-1">Meet your <em>instructors</em></h2>
+          <div className="instructors-grid">
+            {instructors.map((inst, i) => (
+              <div key={inst.name} className={`instructor-card reveal reveal-delay-${i+1}`}>
+                <div className="instructor-img">
+                  <div className="instructor-overlay">
+                    <p className="instructor-bio">{inst.bio}</p>
+                  </div>
+                </div>
+                <div className="instructor-name">{inst.name}</div>
+                <div className="instructor-role">{inst.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="cta-section">
+        <span className="section-label reveal" style={{color:'rgba(242,196,208,0.5)'}}>Ready to begin?</span>
+        <h2 className="section-title reveal reveal-delay-1">Your first class<br/><em>awaits</em></h2>
+        <div className="reveal reveal-delay-2" style={{marginTop:48, display:'flex', gap:16, justifyContent:'center', flexWrap:'wrap'}}>
+          <button className="btn-primary" onClick={() => setPage('booking')}>Book Now</button>
+        </div>
+      </section>
+
+      <Footer setPage={setPage} tweaks={tweaks}/>
+    </div>
+  );
+}
+
+// ── BOOKING ──
+function BookingPage({ setPage, tweaks, user, setUser }) {
+  useReveal();
+  const [classFilter, setClassFilter] = useState('All');
+  const [instructorFilter, setInstructorFilter] = useState('All Instructors');
+  const [timeFilter, setTimeFilter] = useState('All Times');
+  const [selectedClass, setSelectedClass] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [booked, setBooked] = useState(false);
+
+  const filterTime = (time) => {
+    const h = parseInt(time.split(':')[0]);
+    const ampm = time.includes('PM') && h !== 12 ? h + 12 : h;
+    if (timeFilter === 'Morning (6–9 AM)') return ampm >= 6 && ampm < 9;
+    if (timeFilter === 'Midday (9 AM–3 PM)') return ampm >= 9 && ampm < 15;
+    if (timeFilter === 'Evening (3 PM+)') return ampm >= 15;
+    return true;
+  };
+
+  const filteredSchedule = SCHEDULE.map(day => ({
+    ...day,
+    classes: day.classes.filter(c =>
+      (classFilter === 'All' || c.type === classFilter) &&
+      (instructorFilter === 'All Instructors' || c.instructor === instructorFilter) &&
+      filterTime(c.time)
+    )
+  })).filter(d => d.classes.length > 0);
+
+  const openClass = (cls) => {
+    setSelectedClass(cls);
+    setModalOpen(true);
+    setBooked(false);
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    document.body.style.overflow = '';
+  };
+
+  const spotsLabel = (spots) => {
+    if (spots === 0) return { label: 'Full', cls: 'full' };
+    if (spots <= 2) return { label: `${spots} left`, cls: 'few' };
+    return { label: `${spots} spots`, cls: '' };
+  };
+
+  return (
+    <div>
+      <div className="page-hero" style={{minHeight: 360, height: '40vh'}}>
+        <div className="page-hero-content">
+          <div className="page-hero-label">Schedule</div>
+          <h1 className="page-hero-title">Book your <em>class</em></h1>
+        </div>
+      </div>
+
+      <section className="section booking-section" style={{paddingTop: 72}}>
+        <div className="container">
+          {/* First timer offer */}
+          <div className="first-timer reveal">
+            <div>
+              <div className="first-timer-title">New to [Studio Name]?</div>
+              <div className="first-timer-body">Intro offer: [X] classes for $[XX]. No commitment, no catch. Just try it.</div>
+            </div>
+            <button className="btn-primary" style={{whiteSpace:'nowrap', flexShrink:0}}>Claim Offer</button>
+          </div>
+
+          <div className="booking-inner">
+            {/* SIDEBAR FILTERS */}
+            <div className="booking-sidebar">
+              <div className="filter-group">
+                <span className="filter-label">Class Type</span>
+                {CLASS_TYPES.map(t => (
+                  <div key={t} className={`filter-option ${classFilter===t?'active':''}`} onClick={() => setClassFilter(t)}>
+                    <div className="filter-check"/>
+                    {t}
+                  </div>
+                ))}
+              </div>
+              <div className="filter-group">
+                <span className="filter-label">Instructor</span>
+                {INSTRUCTORS.map(i => (
+                  <div key={i} className={`filter-option ${instructorFilter===i?'active':''}`} onClick={() => setInstructorFilter(i)}>
+                    <div className="filter-check"/>
+                    {i}
+                  </div>
+                ))}
+              </div>
+              <div className="filter-group">
+                <span className="filter-label">Time of Day</span>
+                {TIMES.map(t => (
+                  <div key={t} className={`filter-option ${timeFilter===t?'active':''}`} onClick={() => setTimeFilter(t)}>
+                    <div className="filter-check"/>
+                    {t}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* SCHEDULE */}
+            <div>
+              {filteredSchedule.length === 0 ? (
+                <div style={{padding:'60px 0', textAlign:'center', color:'var(--gray-400)'}}>
+                  <div style={{fontFamily:'var(--serif)', fontSize:20, marginBottom:8}}>No classes found</div>
+                  <div style={{fontSize:14}}>Try adjusting your filters</div>
+                </div>
+              ) : filteredSchedule.map(day => (
+                <div key={day.day} className="schedule-day reveal">
+                  <div className="day-header">
+                    <span className="day-name">{day.day}</span>
+                    <span className="day-date">{day.date}</span>
+                  </div>
+                  {day.classes.map(cls => {
+                    const sp = spotsLabel(cls.spots);
+                    return (
+                      <div key={cls.id} className="class-row" onClick={() => cls.spots > 0 && openClass(cls)}
+                        style={cls.spots===0 ? {cursor:'default', opacity:0.5} : {}}>
+                        <div className="class-row-time">{cls.time}</div>
+                        <div className="class-row-info">
+                          <div className="class-row-name">{cls.name}</div>
+                          <div className="class-row-instructor">{cls.instructor} · {cls.level}</div>
+                        </div>
+                        <div className="class-row-duration">{cls.duration}</div>
+                        <div className={`class-row-spots ${sp.cls}`}>{sp.label}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING */}
+      <section className="section" style={{background:'var(--gray-100)'}}>
+        <div className="container">
+          <span className="section-label reveal">Membership</span>
+          <h2 className="section-title reveal reveal-delay-1">Choose your <em>plan</em></h2>
+          <div className="pricing-grid reveal reveal-delay-2" style={{gridTemplateColumns:'repeat(3,1fr)'}}>
+            {[
+              { name: 'Drop-In', price: '$38', period: 'per class', desc: 'Try a single class anytime. No commitment, no contract.', features: ['Single class access', 'All class types', 'No commitment'], featured: false },
+              { name: 'Monthly', price: '$189', period: 'per month', desc: 'Unlimited classes. The full [Studio] experience, every week.', features: ['Unlimited classes', 'Priority booking', 'Guest passes (2/mo)', '10% retail discount'], featured: true, badge: 'Most Popular' },
+              { name: 'Class Pack', price: '$310', period: '10 classes', desc: 'Flexible credits that never expire. Use them on any class, any time.', features: ['10 class credits', 'No expiry date', 'All class types', 'Roll-over credits'], featured: false },
+            ].map(p => (
+              <div key={p.name} className={`pricing-card ${p.featured ? 'featured' : ''}`}>
+                {p.badge && <div className="pricing-badge">{p.badge}</div>}
+                <div className="pricing-name">{p.name}</div>
+                <div className="pricing-price">{p.price}</div>
+                <div className="pricing-period">{p.period}</div>
+                <div className="pricing-desc">{p.desc}</div>
+                <ul className="pricing-features">
+                  {p.features.map(f => <li key={f} className="pricing-feature">{f}</li>)}
+                </ul>
+                <button className="btn-pricing" onClick={() => setPage('account')}>Get Started</button>
+              </div>
+            ))}
+          </div>
+
+          {/* Extended plans */}
+          <div style={{marginTop:2, background:'var(--gray-200)', display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:2}}>
+            {[
+              { name: 'Annual', price: '$149', period: '/mo · billed yearly', desc: 'Best value. Unlimited classes at our lowest rate, paid annually.', features: ['Unlimited classes', 'Priority booking', '4 guest passes/mo', '15% retail discount', 'Free intro private session'], badge: 'Best Value' },
+              { name: 'Duo', price: '$299', period: 'per month', desc: 'Share unlimited access with a partner, friend, or family member.', features: ['2 unlimited memberships', 'Priority booking', '2 guest passes/mo', 'Shared billing'] },
+              { name: 'Private Bundle', price: '$420', period: '5 sessions', desc: 'Five private sessions with your choice of instructor. Never expire.', features: ['5 × 60-min private sessions', 'Any instructor', 'Progress tracking', 'Personalised programming'] },
+            ].map(p => (
+              <div key={p.name} className="pricing-card" style={{background:'var(--white)', position:'relative'}}>
+                {p.badge && <div className="pricing-badge">{p.badge}</div>}
+                <div className="pricing-name">{p.name}</div>
+                <div className="pricing-price">{p.price}</div>
+                <div className="pricing-period">{p.period}</div>
+                <div className="pricing-desc">{p.desc}</div>
+                <ul className="pricing-features">
+                  {p.features.map(f => <li key={f} className="pricing-feature">{f}</li>)}
+                </ul>
+                <button className="btn-pricing" onClick={() => setPage('account')}>Get Started</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Footer setPage={setPage} tweaks={tweaks}/>
+
+      {/* CLASS MODAL */}
+      <div className={`modal-overlay ${modalOpen ? 'open' : ''}`} onClick={(e) => e.target === e.currentTarget && closeModal()}>
+        {selectedClass && (
+          <div className="modal">
+            <div className="modal-header">
+              <button className="modal-close" onClick={closeModal}>✕</button>
+              <div className="modal-class-type">{selectedClass.type} Pilates</div>
+              <div className="modal-class-name">{selectedClass.name}</div>
+              <div className="modal-meta">
+                <div className="modal-meta-item"><strong>{selectedClass.time}</strong></div>
+                <div className="modal-meta-item">·</div>
+                <div className="modal-meta-item"><strong>{selectedClass.duration}</strong></div>
+                <div className="modal-meta-item">·</div>
+                <div className="modal-meta-item"><strong>{selectedClass.level}</strong></div>
+              </div>
+            </div>
+            <div className="modal-body">
+              {booked ? (
+                <div style={{textAlign:'center', padding:'32px 0'}}>
+                  <div style={{fontFamily:'var(--serif)', fontSize:28, marginBottom:12}}>You're booked! ✓</div>
+                  <div style={{fontSize:14, color:'var(--gray-600)', marginBottom:32}}>
+                    {selectedClass.name} with {selectedClass.instructor}<br/>
+                    {selectedClass.time} · Confirmation sent to your email.
+                  </div>
+                  <button className="btn-primary" onClick={closeModal}>Done</button>
+                </div>
+              ) : (
+                <>
+                  <div className="modal-section-title">Instructor</div>
+                  <div className="modal-instructor-row">
+                    <div className="instructor-avatar">{selectedClass.instructor.split(' ').map(n=>n[0]).join('')}</div>
+                    <div>
+                      <div style={{fontWeight:500}}>{selectedClass.instructor}</div>
+                      <div style={{fontSize:13, color:'var(--gray-400)'}}>[Studio Name] Lead Instructor</div>
+                    </div>
+                  </div>
+                  <div className="modal-section-title">About this class</div>
+                  <div className="modal-desc">
+                    {selectedClass.type === 'Reformer' && "A full-body reformer session targeting core strength, flexibility, and postural alignment. Spring resistance challenges stabilizing muscles through controlled, flowing movement sequences."}
+                    {selectedClass.type === 'Mat' && "Classical Pilates mat work using bodyweight and gravity to build strength from the inside out. No equipment needed — just precision, breath, and intention."}
+                    {selectedClass.type === 'Private' && "A fully personalized session designed around your specific body and goals. Your instructor will assess, adjust, and progress your practice in real time."}
+                    {selectedClass.type === 'Group' && "Small-group energy with individual attention. Practice alongside fellow clients in a supportive, motivating environment with expert-led instruction."}
+                  </div>
+                  <div style={{display:'flex', gap:12, marginBottom:32, flexWrap:'wrap'}}>
+                    <span className="tag">{selectedClass.level}</span>
+                    <span className="tag tag-blush">{selectedClass.spots} spots left</span>
+                    <span className="tag">${selectedClass.price}</span>
+                  </div>
+                  <button className="modal-cta-blush" onClick={() => {
+                    setBooked(true);
+                    if (user) {
+                      const reservation = { ...selectedClass, day: SCHEDULE.find(d => d.classes.some(c => c.id === selectedClass.id))?.day, date: SCHEDULE.find(d => d.classes.some(c => c.id === selectedClass.id))?.date };
+                      const updated = { ...user, reservations: [...(user.reservations||[]), reservation] };
+                      setUser(updated);
+                      localStorage.setItem('sf_user', JSON.stringify(updated));
+                      const accounts = JSON.parse(localStorage.getItem('sf_accounts')||'{}');
+                      if (accounts[user.email]) { accounts[user.email] = {...accounts[user.email], reservations: updated.reservations}; localStorage.setItem('sf_accounts', JSON.stringify(accounts)); }
+                    }
+                  }}>Reserve My Spot</button>
+                  <button className="modal-cta" style={{marginTop:8, background:'transparent', color:'var(--gray-400)', border:'1px solid var(--gray-200)'}} onClick={closeModal}>Cancel</button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="sticky-book">
+        <button onClick={() => window.scrollTo({top:400})}>View Full Schedule</button>
+      </div>
+    </div>
+  );
+}
+
+// ── PAYMENT MODAL ──
+function PaymentModal({ plan, open, onClose, onSuccess }) {
+  const [step, setStep] = useState('form'); // 'form' | 'success'
+  const [cardNum, setCardNum] = useState('');
+  const [cardName, setCardName] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvv, setCvv] = useState('');
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => { if (open) { setStep('form'); setErrors({}); } }, [open]);
+
+  const formatCard = (v) => v.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim();
+  const formatExpiry = (v) => {
+    const d = v.replace(/\D/g,'').slice(0,4);
+    return d.length > 2 ? d.slice(0,2) + '/' + d.slice(2) : d;
+  };
+  const displayNum = cardNum || '•••• •••• •••• ••••';
+  const displayName = cardName || 'CARDHOLDER NAME';
+  const displayExp = expiry || 'MM/YY';
+
+  const validate = () => {
+    const e = {};
+    if (cardNum.replace(/\s/g,'').length < 16) e.cardNum = 'Enter a valid 16-digit card number';
+    if (!cardName.trim()) e.cardName = 'Enter cardholder name';
+    if (expiry.length < 5) e.expiry = 'Enter expiry (MM/YY)';
+    if (cvv.length < 3) e.cvv = 'Enter 3-digit CVV';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const submit = () => {
+    if (!validate()) return;
+    setLoading(true);
+    setTimeout(() => { setLoading(false); setStep('success'); }, 1800);
+  };
+
+  if (!plan) return null;
+
+  return (
+    <div className={`payment-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="payment-modal">
+        <div className="payment-header">
+          <button className="payment-close" onClick={onClose}>✕</button>
+          <div className="payment-plan-label">Upgrade Plan</div>
+          <div className="payment-plan-name">{plan.name}</div>
+          <div className="payment-plan-price">{plan.price} · {plan.period}</div>
+        </div>
+        <div className="payment-body">
+          {step === 'success' ? (
+            <div className="payment-success">
+              <div className="success-icon">✓</div>
+              <div className="success-title">Payment successful</div>
+              <div className="success-sub">Welcome to {plan.name}.<br/>Your plan is now active and ready to use.</div>
+              <button className="btn-form" onClick={() => { onSuccess(plan); onClose(); }}>Go to My Account</button>
+            </div>
+          ) : (
+            <>
+              {/* Card visual */}
+              <div className="card-visual">
+                <div className="card-chip"/>
+                <div className="card-number-display">{displayNum}</div>
+                <div className="card-bottom">
+                  <div>
+                    <div className="card-label-small">Cardholder</div>
+                    <div className="card-value" style={{fontSize:12, textTransform:'uppercase'}}>{displayName}</div>
+                  </div>
+                  <div style={{textAlign:'right'}}>
+                    <div className="card-label-small">Expires</div>
+                    <div className="card-value">{displayExp}</div>
+                  </div>
+                  <div className="card-brand">VISA</div>
+                </div>
+              </div>
+
+              <span className="payment-section-label">Card Details</span>
+              <div className="form-group">
+                <label className="form-label">Card Number</label>
+                <input className={`form-input input-card ${errors.cardNum?'error':''}`}
+                  placeholder="1234 5678 9012 3456"
+                  value={cardNum}
+                  onChange={e => setCardNum(formatCard(e.target.value))}
+                  maxLength={19}/>
+                {errors.cardNum && <div className="form-error">{errors.cardNum}</div>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">Cardholder Name</label>
+                <input className={`form-input ${errors.cardName?'error':''}`}
+                  placeholder="As it appears on card"
+                  value={cardName}
+                  onChange={e => setCardName(e.target.value.toUpperCase())}/>
+                {errors.cardName && <div className="form-error">{errors.cardName}</div>}
+              </div>
+              <div className="form-row">
+                <div className="form-group" style={{margin:0}}>
+                  <label className="form-label">Expiry</label>
+                  <input className={`form-input input-card ${errors.expiry?'error':''}`}
+                    placeholder="MM/YY"
+                    value={expiry}
+                    onChange={e => setExpiry(formatExpiry(e.target.value))}
+                    maxLength={5}/>
+                  {errors.expiry && <div className="form-error">{errors.expiry}</div>}
+                </div>
+                <div className="form-group" style={{margin:0}}>
+                  <label className="form-label">CVV</label>
+                  <input className={`form-input input-card ${errors.cvv?'error':''}`}
+                    placeholder="•••"
+                    value={cvv}
+                    type="password"
+                    onChange={e => setCvv(e.target.value.replace(/\D/g,'').slice(0,4))}
+                    maxLength={4}/>
+                  {errors.cvv && <div className="form-error">{errors.cvv}</div>}
+                </div>
+              </div>
+              <div style={{marginTop:8, padding:'14px 16px', background:'var(--gray-100)', fontSize:13, color:'var(--gray-600)', display:'flex', gap:10, alignItems:'center', marginBottom:8}}>
+                <span>🔒</span> Your payment is encrypted and secure.
+              </div>
+              <button className="btn-form" onClick={submit} disabled={loading}
+                style={loading ? {opacity:0.6, cursor:'default'} : {}}>
+                {loading ? 'Processing…' : `Pay ${plan.price}`}
+              </button>
+              <button onClick={onClose} style={{width:'100%', padding:'12px', background:'none', border:'none', color:'var(--gray-400)', fontSize:13, cursor:'pointer', marginTop:8}}>
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── ACCOUNT PAGE ──
+const PLANS_DEF = [
+  { id: 'basic', name: 'Basic', price: 'Free', period: 'forever', features: ['Book drop-in classes', 'Class history', 'Schedule access'], paid: false },
+  { id: 'monthly', name: 'Monthly', price: '$189', period: 'per month', features: ['Unlimited classes', 'Priority booking', '2 guest passes/mo', '10% retail discount'], paid: true },
+  { id: 'pack', name: 'Class Pack', price: '$310', period: '10 classes', features: ['10 class credits', 'Never expire', 'All class types', 'Roll-over credits'], paid: true },
+];
+
+function AccountPage({ user, setUser, setPage, tweaks }) {
+  const [tab, setTab] = useState('overview');
+  const [authMode, setAuthMode] = useState('login');
+  const [paymentPlan, setPaymentPlan] = useState(null);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+
+  // Auth form state
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [authError, setAuthError] = useState('');
+
+  const handleLogin = () => {
+    if (!email || !password) { setAuthError('Please fill in all fields.'); return; }
+    // Load from localStorage
+    const stored = JSON.parse(localStorage.getItem('sf_accounts') || '{}');
+    const acct = stored[email.toLowerCase()];
+    if (!acct || acct.password !== password) { setAuthError('Incorrect email or password.'); return; }
+    const u = { ...acct }; delete u.password;
+    setUser(u);
+    localStorage.setItem('sf_user', JSON.stringify(u));
+  };
+
+  const handleSignup = () => {
+    setAuthError('');
+    if (!name || !email || !password || !confirm) { setAuthError('Please fill in all fields.'); return; }
+    if (password !== confirm) { setAuthError('Passwords do not match.'); return; }
+    if (password.length < 6) { setAuthError('Password must be at least 6 characters.'); return; }
+    const accounts = JSON.parse(localStorage.getItem('sf_accounts') || '{}');
+    if (accounts[email.toLowerCase()]) { setAuthError('An account with this email already exists.'); return; }
+    const u = { name, email: email.toLowerCase(), plan: 'basic', reservations: [], memberSince: new Date().toLocaleDateString('en-US', {month:'long', year:'numeric'}) };
+    accounts[email.toLowerCase()] = { ...u, password };
+    localStorage.setItem('sf_accounts', JSON.stringify(accounts));
+    setUser(u);
+    localStorage.setItem('sf_user', JSON.stringify(u));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('sf_user');
+  };
+
+  const handleCancelClass = (id) => {
+    const updated = { ...user, reservations: user.reservations.filter(r => r.id !== id) };
+    setUser(updated);
+    persistUser(updated);
+  };
+
+  const persistUser = (u) => {
+    localStorage.setItem('sf_user', JSON.stringify(u));
+    const accounts = JSON.parse(localStorage.getItem('sf_accounts') || '{}');
+    if (accounts[u.email]) { accounts[u.email] = { ...accounts[u.email], ...u }; localStorage.setItem('sf_accounts', JSON.stringify(accounts)); }
+  };
+
+  const openPayment = (plan) => { setPaymentPlan(plan); setPaymentOpen(true); };
+
+  const handlePaymentSuccess = (plan) => {
+    const updated = { ...user, plan: plan.id, packCredits: plan.id === 'pack' ? 10 : undefined };
+    setUser(updated);
+    persistUser(updated);
+    setTab('plan');
+  };
+
+  const currentPlanDef = PLANS_DEF.find(p => p.id === (user?.plan || 'basic'));
+
+  // ── NOT LOGGED IN ──
+  if (!user) return (
+    <>
+      <div className="auth-page" style={{paddingTop: 72}}>
+        <div className="auth-left">
+          <div className="auth-left-content">
+            <div className="auth-brand" onClick={() => setPage('home')}>{tweaks.studioName}</div>
+            <h1 className="auth-headline">Your practice,<br/><em>your account</em>.</h1>
+            <p className="auth-sub">Track your reservations, manage your plan, and book classes in seconds.</p>
+            <ul className="auth-perks">
+              {['View and manage class reservations','Upgrade to unlimited at any time','Track your practice history','Priority booking with a membership'].map(p => (
+                <li key={p} className="auth-perk"><div className="auth-perk-dot"/>{p}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="auth-right">
+          <div className="auth-tabs">
+            <button className={`auth-tab ${authMode==='login'?'active':''}`} onClick={() => { setAuthMode('login'); setAuthError(''); }}>Sign In</button>
+            <button className={`auth-tab ${authMode==='signup'?'active':''}`} onClick={() => { setAuthMode('signup'); setAuthError(''); }}>Create Account</button>
+          </div>
+          {authMode === 'login' ? (
+            <>
+              <div className="auth-title">Welcome back</div>
+              <div className="auth-subtitle">Sign in to your {tweaks.studioName} account</div>
+              <div className="form-group">
+                <label className="form-label">Email</label>
+                <input className="form-input" type="email" placeholder="you@email.com" value={email} onChange={e => setEmail(e.target.value)}/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Password</label>
+                <input className="form-input" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleLogin()}/>
+              </div>
+              {authError && <div className="form-error" style={{marginBottom:8}}>{authError}</div>}
+              <button className="btn-form" onClick={handleLogin}>Sign In</button>
+              <div className="auth-switch">Don't have an account? <span onClick={() => { setAuthMode('signup'); setAuthError(''); }}>Create one free</span></div>
+            </>
+          ) : (
+            <>
+              <div className="auth-title">Create your account</div>
+              <div className="auth-subtitle">Free to join. Cancel anytime.</div>
+              <div className="form-group">
+                <label className="form-label">Full Name</label>
+                <input className="form-input" placeholder="Your name" value={name} onChange={e => setName(e.target.value)}/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Email</label>
+                <input className="form-input" type="email" placeholder="you@email.com" value={email} onChange={e => setEmail(e.target.value)}/>
+              </div>
+              <div className="form-row">
+                <div className="form-group" style={{margin:0}}>
+                  <label className="form-label">Password</label>
+                  <input className="form-input" type="password" placeholder="Min. 6 characters" value={password} onChange={e => setPassword(e.target.value)}/>
+                </div>
+                <div className="form-group" style={{margin:0}}>
+                  <label className="form-label">Confirm</label>
+                  <input className="form-input" type="password" placeholder="Repeat password" value={confirm} onChange={e => setConfirm(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && handleSignup()}/>
+                </div>
+              </div>
+              {authError && <div className="form-error" style={{marginBottom:8}}>{authError}</div>}
+              <button className="btn-form" onClick={handleSignup}>Create Free Account</button>
+              <div className="auth-switch">Already have an account? <span onClick={() => { setAuthMode('login'); setAuthError(''); }}>Sign in</span></div>
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+
+  // ── LOGGED IN ──
+  const upcoming = (user.reservations || []).filter(r => !r.cancelled);
+
+  return (
+    <>
+      <div className="account-page">
+        <div className="account-header">
+          <div className="account-header-inner">
+            <div className="account-greeting">Welcome back</div>
+            <div className="account-name">{user.name}</div>
+            <div className="account-plan-badge">
+              <span style={{width:6,height:6,borderRadius:'50%',background:'var(--blush)',display:'inline-block'}}/>
+              {currentPlanDef.name} Plan
+            </div>
+            <div className="account-nav-tabs">
+              {[['overview','Overview'],['classes','My Classes'],['plan','My Plan']].map(([id,label]) => (
+                <button key={id} className={`account-tab ${tab===id?'active':''}`} onClick={() => setTab(id)}>{label}</button>
+              ))}
+              <button className="account-tab" onClick={handleLogout} style={{marginLeft:'auto'}}>Sign Out</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="account-body">
+          {/* OVERVIEW TAB */}
+          {tab === 'overview' && (
+            <div>
+              <div className="overview-grid">
+                <div className="stat-card">
+                  <div className="stat-card-num">{upcoming.length}</div>
+                  <div className="stat-card-label">Upcoming classes</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-card-num">{(user.reservations||[]).length}</div>
+                  <div className="stat-card-label">Total booked</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-card-num" style={{fontSize: user.plan==='pack'?32:42}}>{user.plan === 'pack' ? `${user.packCredits ?? 10} left` : currentPlanDef.name}</div>
+                  <div className="stat-card-label">{user.plan==='pack' ? 'Class credits remaining' : 'Current plan'}</div>
+                </div>
+              </div>
+
+              {upcoming.length > 0 ? (
+                <>
+                  <div style={{fontFamily:'var(--serif)', fontSize:22, marginBottom:20}}>Upcoming Classes</div>
+                  {upcoming.slice(0,3).map(r => (
+                    <div key={r.id} className="upcoming-class">
+                      <div>
+                        <div className="upcoming-time">{r.time}</div>
+                        <div className="upcoming-date">{r.day} · {r.date}</div>
+                      </div>
+                      <div>
+                        <div style={{fontWeight:500, marginBottom:3}}>{r.name}</div>
+                        <div style={{fontSize:12,color:'var(--gray-400)'}}>{r.instructor} · {r.duration}</div>
+                      </div>
+                      <button className="upcoming-cancel" onClick={() => handleCancelClass(r.id)}>Cancel</button>
+                    </div>
+                  ))}
+                  {upcoming.length > 3 && <div style={{fontSize:13,color:'var(--gray-400)',marginTop:12,cursor:'pointer'}} onClick={()=>setTab('classes')}>View all {upcoming.length} classes →</div>}
+                </>
+              ) : (
+                <div style={{background:'var(--gray-100)', padding:'48px', textAlign:'center'}}>
+                  <div style={{fontFamily:'var(--serif)', fontSize:22, marginBottom:8}}>No upcoming classes</div>
+                  <div style={{fontSize:14, color:'var(--gray-400)', marginBottom:24}}>Book your first class to get started</div>
+                  <button className="btn-primary" onClick={() => setPage('booking')}>View Schedule</button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* MY CLASSES TAB */}
+          {tab === 'classes' && (
+            <div>
+              <div style={{display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:32}}>
+                <div style={{fontFamily:'var(--serif)', fontSize:28}}>My Classes</div>
+                <button className="btn-primary" style={{padding:'12px 24px', fontSize:11}} onClick={() => setPage('booking')}>+ Book a Class</button>
+              </div>
+              {upcoming.length === 0 ? (
+                <div style={{background:'var(--gray-100)', padding:'60px', textAlign:'center'}}>
+                  <div style={{fontFamily:'var(--serif)', fontSize:22, marginBottom:8}}>No upcoming reservations</div>
+                  <div style={{fontSize:14, color:'var(--gray-400)', marginBottom:24}}>Your booked classes will appear here</div>
+                  <button className="btn-primary" onClick={() => setPage('booking')}>Browse Schedule</button>
+                </div>
+              ) : upcoming.map(r => (
+                <div key={r.id} className="upcoming-class">
+                  <div>
+                    <div className="upcoming-time">{r.time}</div>
+                    <div className="upcoming-date">{r.day} · {r.date}</div>
+                  </div>
+                  <div>
+                    <div style={{fontWeight:500, marginBottom:3}}>{r.name}</div>
+                    <div style={{fontSize:12,color:'var(--gray-400)'}}>{r.instructor} · {r.duration} · {r.level}</div>
+                  </div>
+                  <button className="upcoming-cancel" onClick={() => handleCancelClass(r.id)}>Cancel</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* MY PLAN TAB */}
+          {tab === 'plan' && (
+            <div>
+              <div style={{fontFamily:'var(--serif)', fontSize:28, marginBottom:8}}>My Plan</div>
+              <div style={{fontSize:14, color:'var(--gray-400)', marginBottom:40}}>
+                {user.plan === 'basic' && 'You\'re on the free Basic plan. Upgrade anytime — no contracts.'}
+                {user.plan === 'monthly' && 'You have unlimited classes. Your plan renews monthly.'}
+                {user.plan === 'pack' && `You have ${user.packCredits ?? 10} class credits remaining. Credits never expire.`}
+              </div>
+              <div className="plan-grid">
+                {PLANS_DEF.map(p => (
+                  <div key={p.id} className={`plan-card ${user.plan===p.id?'current':''}`}>
+                    <div className="plan-card-name">{p.name}</div>
+                    <div className="plan-card-price">{p.price}</div>
+                    <div className="plan-card-period">{p.period}</div>
+                    <ul className="plan-card-features">
+                      {p.features.map(f => <li key={f} className="plan-card-feature">{f}</li>)}
+                    </ul>
+                    {user.plan === p.id ? (
+                      <button className="btn-upgrade" disabled>Current Plan</button>
+                    ) : p.paid ? (
+                      <button className={`btn-upgrade ${p.id==='monthly'?'blush':''}`} onClick={() => openPayment(p)}>
+                        Upgrade to {p.name}
+                      </button>
+                    ) : (
+                      <button className="btn-upgrade" onClick={() => { const u={...user,plan:'basic'}; setUser(u); persistUser(u); }}>
+                        Downgrade to Basic
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <PaymentModal
+        plan={paymentPlan}
+        open={paymentOpen}
+        onClose={() => setPaymentOpen(false)}
+        onSuccess={handlePaymentSuccess}
+      />
+    </>
+  );
+}
+
+// ── TWEAKS ──
+function TweaksPanel({ tweaks, setTweaks, visible }) {
+  const update = (key, val) => {
+    const next = { ...tweaks, [key]: val };
+    setTweaks(next);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: next }, '*');
+  };
+
+  const blushOptions = [
+    { label: 'Blush', value: '#F2C4D0' },
+    { label: 'Sage', value: '#C4D8C4' },
+    { label: 'Sand', value: '#DDD0B8' },
+    { label: 'Lavender', value: '#CCC4E0' },
+  ];
+
+  return (
+    <div className={`tweaks-panel ${visible ? 'visible' : ''}`}>
+      <div className="tweaks-header">
+        <span className="tweaks-title">Tweaks</span>
+      </div>
+      <div className="tweaks-body">
+        <div className="tweak-row">
+          <span className="tweak-label">Studio Name</span>
+          <input className="tweak-input" value={tweaks.studioName} onChange={e => update('studioName', e.target.value)}/>
+        </div>
+        <div className="tweak-row">
+          <span className="tweak-label">Hero Tagline</span>
+          <input className="tweak-input" value={tweaks.heroTagline} onChange={e => update('heroTagline', e.target.value)}/>
+        </div>
+        <div className="tweak-row">
+          <span className="tweak-label">Accent Color</span>
+          <div className="color-row">
+            {blushOptions.map(o => (
+              <div key={o.value} className={`color-swatch ${tweaks.accentColor===o.value?'active':''}`}
+                style={{background: o.value}} onClick={() => update('accentColor', o.value)} title={o.label}/>
+            ))}
+          </div>
+        </div>
+        <div className="tweak-row">
+          <span className="tweak-label">Heading Font</span>
+          <select className="tweak-select" value={tweaks.headingFont} onChange={e => update('headingFont', e.target.value)}>
+            <option>Playfair Display</option>
+            <option>Georgia</option>
+            <option>Times New Roman</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── APP ──
+function App() {
+  const [page, setPage] = useState('home');
+  const [prevPage, setPrevPage] = useState(null);
+  const [tweaksVisible, setTweaksVisible] = useState(false);
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('sf_user')); } catch { return null; }
+  });
+
+  const navigateTo = (p) => { setPrevPage(page); setPage(p); };
+
+  // Apply tweaks to CSS vars
+  useEffect(() => {
+    document.documentElement.style.setProperty('--blush', tweaks.accentColor);
+    const r = parseInt(tweaks.accentColor.slice(1,3),16);
+    const g = parseInt(tweaks.accentColor.slice(3,5),16);
+    const b = parseInt(tweaks.accentColor.slice(5,7),16);
+    document.documentElement.style.setProperty('--blush-light', `rgba(${r},${g},${b},0.12)`);
+    document.documentElement.style.setProperty('--blush-mid', `rgba(${Math.max(0,r-20)},${Math.max(0,g-20)},${Math.max(0,b-20)},1)`);
+  }, [tweaks.accentColor]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--serif', `'${tweaks.headingFont}', Georgia, serif`);
+  }, [tweaks.headingFont]);
+
+  // Tweaks host protocol
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksVisible(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksVisible(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  // Persist page in localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('sf_page');
+    if (saved && ['home','about','booking','account'].includes(saved)) setPage(saved);
+  }, []);
+  useEffect(() => { localStorage.setItem('sf_page', page); }, [page]);
+
+  return (
+    <div>
+      <CursorGlow/>
+      <Nav page={page} setPage={navigateTo} tweaks={tweaks} user={user}/>
+      <PageWrapper pageKey={page} prevPage={prevPage}>
+        {page === 'home'    && <HomePage    setPage={navigateTo} tweaks={tweaks}/>}
+        {page === 'about'   && <AboutPage   setPage={navigateTo} tweaks={tweaks}/>}
+        {page === 'booking' && <BookingPage setPage={navigateTo} tweaks={tweaks} user={user} setUser={setUser}/>}
+        {page === 'account' && <AccountPage setPage={navigateTo} tweaks={tweaks} user={user} setUser={setUser}/>}
+      </PageWrapper>
+      <TweaksPanel tweaks={tweaks} setTweaks={setTweaks} visible={tweaksVisible}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script>
+</body>
+</html>
